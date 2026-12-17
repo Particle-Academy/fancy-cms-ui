@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Patch the Vite development dependency tree for GHSA-p4f5-76q4-ffq7; dev-server only; the published package is unchanged.
+
 **Upgrade with `particle-academy/fancy-cms` at its matching release.** Both now
 know the `echart` node and render kit islands' text fallbacks; a page rendered by
 one and hydrated by an older version of the other differs inside those nodes.
