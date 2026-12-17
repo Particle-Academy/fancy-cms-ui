@@ -551,9 +551,9 @@ function ElementPalette({ open, onDragChange }: { open: boolean; onDragChange: (
         width: 216,
         transform: open ? "translateX(0)" : "translateX(100%)",
         transition: "transform 0.18s ease",
-        background: "var(--fcms-bg, #0b1220)",
-        color: "var(--fcms-fg, #e2e8f0)",
-        borderLeft: "1px solid var(--fcms-border, #1e293b)",
+        background: "var(--fcms-bg, var(--fancy-surface-dark,#0b1220))",
+        color: "var(--fcms-fg, var(--fancy-text-dark,#e2e8f0))",
+        borderLeft: "1px solid var(--fcms-border, var(--fancy-border-dark,#1e293b))",
         borderTopLeftRadius: 12,
         borderBottomLeftRadius: 12,
         boxShadow: "-18px 0 48px -20px rgba(0,0,0,0.6)",
@@ -584,8 +584,8 @@ function ElementPalette({ open, onDragChange }: { open: boolean; onDragChange: (
               gap: 4,
               height: 56,
               borderRadius: 8,
-              background: "var(--fcms-canvas, #0f172a)",
-              border: "1px solid var(--fcms-border, #1e293b)",
+              background: "var(--fcms-canvas, var(--fancy-surface-dark,#0f172a))",
+              border: "1px solid var(--fcms-border, var(--fancy-border-dark,#1e293b))",
               cursor: "grab",
               fontSize: 12,
               userSelect: "none",
@@ -748,7 +748,7 @@ function SelectionOverlay({
     top: box.y - 1,
     width: box.w + 2,
     height: box.h + 2,
-    outline: "2px solid var(--fcms-accent, #8b5cf6)",
+    outline: "2px solid var(--fcms-accent, var(--fancy-p-accent-500,#8b5cf6))",
     borderRadius: 4,
     pointerEvents: "none",
     zIndex: Z,
@@ -757,8 +757,8 @@ function SelectionOverlay({
     position: "fixed",
     width: 12,
     height: 12,
-    background: "#fff",
-    border: "2px solid var(--fcms-accent, #8b5cf6)",
+    background: "var(--fancy-surface,#fff)",
+    border: "2px solid var(--fcms-accent, var(--fancy-p-accent-500,#8b5cf6))",
     borderRadius: 3,
     zIndex: Z + 1,
     touchAction: "none",
@@ -783,7 +783,7 @@ function SelectionOverlay({
             onPointerDown={startMove}
             onPointerMove={moveMove}
             onPointerUp={end}
-            style={{ ...handle, width: 18, height: 18, borderRadius: 9, background: "#8b5cf6", border: "2px solid #fff", left: box.x - 22, top: box.y - 22, cursor: "move" }}
+            style={{ ...handle, width: 18, height: 18, borderRadius: 9, background: "var(--fancy-p-accent-500,#8b5cf6)", border: "2px solid #fff", left: box.x - 22, top: box.y - 22, cursor: "move" }}
           />
           {GRIPS.map((g) => (
             <div
@@ -820,7 +820,7 @@ function FloatingToolbar({
     alignItems: "center",
     gap: 8,
     padding: "6px 10px",
-    background: "#0f172a",
+    background: "var(--fancy-surface-dark,#0f172a)",
     color: "#fff",
     border: "1px solid rgba(255,255,255,0.12)",
     borderRadius: 999,
@@ -830,7 +830,7 @@ function FloatingToolbar({
     fontSize: 12,
   };
   const swatch: CSSProperties = { width: 22, height: 22, border: "none", background: "transparent", padding: 0, cursor: "pointer" };
-  const num: CSSProperties = { width: 52, background: "#1e293b", color: "#fff", border: "1px solid #334155", borderRadius: 6, padding: "3px 6px", font: "inherit" };
+  const num: CSSProperties = { width: 52, background: "var(--fancy-surface-dark,#1e293b)", color: "#fff", border: "1px solid var(--fancy-border-dark,#334155)", borderRadius: 6, padding: "3px 6px", font: "inherit" };
   return (
     <div style={wrap} onMouseDown={(e) => e.preventDefault()}>
       {isText ? (
@@ -869,7 +869,7 @@ function EditBar({
   onAdd: (kind: AddKind) => void;
 }): ReactElement {
   const [open, setOpen] = useState(false);
-  const bar: CSSProperties = { position: "fixed", top: 12, right: 12, display: "flex", gap: 6, alignItems: "center", padding: 6, background: "#0f172a", color: "#fff", borderRadius: 999, boxShadow: "0 8px 24px -8px rgba(0,0,0,0.4)", zIndex: Z + 3, fontFamily: "system-ui, sans-serif", fontSize: 12 };
+  const bar: CSSProperties = { position: "fixed", top: 12, right: 12, display: "flex", gap: 6, alignItems: "center", padding: 6, background: "var(--fancy-surface-dark,#0f172a)", color: "#fff", borderRadius: 999, boxShadow: "0 8px 24px -8px rgba(0,0,0,0.4)", zIndex: Z + 3, fontFamily: "system-ui, sans-serif", fontSize: 12 };
   const btn: CSSProperties = { font: "inherit", border: "none", background: "transparent", color: "inherit", cursor: "pointer", padding: "4px 8px", borderRadius: 999 };
   return (
     <div style={bar}>
@@ -881,7 +881,7 @@ function EditBar({
           <div style={{ position: "relative" }}>
             <button type="button" style={{ ...btn, background: open ? "#1e293b" : "transparent" }} onClick={() => setOpen((v) => !v)} title="Add an Element (or drag from the right-edge palette)">＋ Element ▾</button>
             {open ? (
-              <div style={{ position: "absolute", top: "calc(100% + 6px)", right: 0, background: "#0f172a", border: "1px solid #1e293b", borderRadius: 10, padding: 4, display: "flex", flexDirection: "column", minWidth: 132, boxShadow: "0 12px 32px -10px rgba(0,0,0,0.6)" }}>
+              <div style={{ position: "absolute", top: "calc(100% + 6px)", right: 0, background: "var(--fancy-surface-dark,#0f172a)", border: "1px solid var(--fancy-border-dark,#1e293b)", borderRadius: 10, padding: 4, display: "flex", flexDirection: "column", minWidth: 132, boxShadow: "0 12px 32px -10px rgba(0,0,0,0.6)" }}>
                 {ADD_MENU.map((m) => (
                   <button
                     key={m.kind}

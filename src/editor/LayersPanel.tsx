@@ -96,7 +96,7 @@ function LayerRow({ doc, id, depth, selection, onSelect, onMove, overId, setOver
           background: selected ? "var(--fcms-sel-bg)" : "transparent",
           color: selected ? "var(--fcms-sel-fg)" : "var(--fcms-row-fg)",
           font: "inherit",
-          boxShadow: overId === id ? "inset 0 -2px 0 0 var(--fcms-accent, #8b5cf6)" : "none",
+          boxShadow: overId === id ? "inset 0 -2px 0 0 var(--fcms-accent, var(--fancy-p-accent-500,#8b5cf6))" : "none",
         }}
       >
         <span style={{ opacity: 0.6 }}>{node.type}</span> · {id}

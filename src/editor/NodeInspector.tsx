@@ -63,14 +63,14 @@ export function NodeInspector({
           </span>
         </div>
         <span style={{ flex: 1 }} />
-        <button type="button" style={{ ...iconBtn, color: "var(--fcms-danger, #fca5a5)" }} title="Delete element" onClick={onRemove}>🗑</button>
+        <button type="button" style={{ ...iconBtn, color: "var(--fcms-danger, var(--fancy-p-danger-300,#fca5a5))" }} title="Delete element" onClick={onRemove}>🗑</button>
         <button type="button" style={iconBtn} title="Close" onClick={onClose}>✕</button>
       </div>
 
       <div style={body}>
         {node.type === "icon" ? <IconFields props={node.props} onChange={onProps} /> : null}
         {"content" in node.props || node.type === "richtext" ? (
-          <p style={{ fontSize: 11, color: "var(--fcms-muted, #94a3b8)", margin: "0 0 12px", lineHeight: 1.45, paddingBottom: 12, borderBottom: "1px solid var(--fcms-border, #1e293b)" }}>
+          <p style={{ fontSize: 11, color: "var(--fcms-muted, #94a3b8)", margin: "0 0 12px", lineHeight: 1.45, paddingBottom: 12, borderBottom: "1px solid var(--fcms-border, var(--fancy-border-dark,#1e293b))" }}>
             ✎ Edit the text <strong>directly on the page</strong> — click in and type. This panel is for layout, style, and bindings.
           </p>
         ) : null}
@@ -181,7 +181,7 @@ export function NodeInspector({
 
 function Group({ label, children }: { label: string; children: ReactNode }): ReactElement {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 8, paddingBottom: 12, marginBottom: 12, borderBottom: "1px solid var(--fcms-border, #1e293b)" }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 8, paddingBottom: 12, marginBottom: 12, borderBottom: "1px solid var(--fcms-border, var(--fancy-border-dark,#1e293b))" }}>
       <span style={{ fontSize: 10, letterSpacing: "0.06em", textTransform: "uppercase", opacity: 0.5 }}>{label}</span>
       {children}
     </div>
@@ -200,7 +200,7 @@ function PropField({ name, value, onChange }: { name: string; value: unknown; on
       type="button"
       title={bound ? "Unbind (use a literal value)" : "Bind to data (e.g. item.name)"}
       onClick={() => onChange(bound ? "" : ({ $bind: "" } satisfies Binding))}
-      style={{ background: "none", border: "none", cursor: "pointer", padding: 0, fontSize: 11, color: bound ? "var(--fcms-accent, #a78bfa)" : "var(--fcms-muted, #64748b)" }}
+      style={{ background: "none", border: "none", cursor: "pointer", padding: 0, fontSize: 11, color: bound ? "var(--fcms-accent, var(--fancy-p-accent-400,#a78bfa))" : "var(--fcms-muted, #64748b)" }}
     >
       🔗
     </button>
@@ -212,7 +212,7 @@ function PropField({ name, value, onChange }: { name: string; value: unknown; on
         <span style={{ ...fieldLabel, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           {name} {link}
         </span>
-        <input style={{ ...input, borderColor: "var(--fcms-accent, #7c3aed)" }} placeholder="data path · e.g. item.name" value={(value as Binding).$bind} onChange={(e) => onChange({ $bind: e.target.value } satisfies Binding)} />
+        <input style={{ ...input, borderColor: "var(--fcms-accent, var(--fancy-p-accent-600,#7c3aed))" }} placeholder="data path · e.g. item.name" value={(value as Binding).$bind} onChange={(e) => onChange({ $bind: e.target.value } satisfies Binding)} />
       </label>
     );
   }
@@ -307,29 +307,29 @@ const panel: CSSProperties = {
   width: 264,
   display: "flex",
   flexDirection: "column",
-  background: "#0b1220",
-  color: "#e2e8f0",
-  border: "1px solid #1e293b",
+  background: "var(--fancy-surface-dark,#0b1220)",
+  color: "var(--fancy-text-dark,#e2e8f0)",
+  border: "1px solid var(--fancy-border-dark,#1e293b)",
   borderRadius: 12,
   boxShadow: "0 18px 48px -16px rgba(0,0,0,0.6)",
   zIndex: Z + 2,
   fontFamily: "system-ui, sans-serif",
   overflow: "hidden",
 };
-const headRow: CSSProperties = { display: "flex", alignItems: "center", gap: 8, padding: "10px 12px", borderBottom: "1px solid var(--fcms-border, #1e293b)" };
+const headRow: CSSProperties = { display: "flex", alignItems: "center", gap: 8, padding: "10px 12px", borderBottom: "1px solid var(--fcms-border, var(--fancy-border-dark,#1e293b))" };
 const body: CSSProperties = { padding: 12, overflowY: "auto" };
 const field: CSSProperties = { display: "flex", flexDirection: "column", gap: 4, flex: 1, minWidth: 0 };
 const fieldLabel: CSSProperties = { fontSize: 10, opacity: 0.6 };
 const input: CSSProperties = {
   width: "100%",
   boxSizing: "border-box",
-  background: "#0f172a",
-  color: "#e2e8f0",
-  border: "1px solid #334155",
+  background: "var(--fancy-surface-dark,#0f172a)",
+  color: "var(--fancy-text-dark,#e2e8f0)",
+  border: "1px solid var(--fancy-border-dark,#334155)",
   borderRadius: 6,
   padding: "5px 7px",
   font: "inherit",
   fontSize: 12,
 };
-const iconBtn: CSSProperties = { background: "transparent", border: "none", color: "#e2e8f0", cursor: "pointer", fontSize: 13, padding: 4, borderRadius: 6 };
-const miniBtn: CSSProperties = { font: "inherit", fontSize: 11, color: "#e2e8f0", background: "#334155", border: "1px solid #475569", borderRadius: 6, padding: "5px 10px", cursor: "pointer" };
+const iconBtn: CSSProperties = { background: "transparent", border: "none", color: "var(--fancy-text-dark,#e2e8f0)", cursor: "pointer", fontSize: 13, padding: 4, borderRadius: 6 };
+const miniBtn: CSSProperties = { font: "inherit", fontSize: 11, color: "var(--fancy-text-dark,#e2e8f0)", background: "var(--fancy-surface-dark,#334155)", border: "1px solid #475569", borderRadius: 6, padding: "5px 10px", cursor: "pointer" };
