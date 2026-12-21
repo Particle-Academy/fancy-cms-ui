@@ -772,8 +772,8 @@ function SelectionOverlay({
 
   return (
     <>
-      {guides.x !== null ? <div style={{ position: "fixed", left: guides.x, top: 0, bottom: 0, width: 1, background: "#ec4899", zIndex: Z + 3, pointerEvents: "none" }} /> : null}
-      {guides.y !== null ? <div style={{ position: "fixed", top: guides.y, left: 0, right: 0, height: 1, background: "#ec4899", zIndex: Z + 3, pointerEvents: "none" }} /> : null}
+      {guides.x !== null ? <div style={{ position: "fixed", left: guides.x, top: 0, bottom: 0, width: 1, background: "var(--fcms-drop, #ec4899)", zIndex: Z + 3, pointerEvents: "none" }} /> : null}
+      {guides.y !== null ? <div style={{ position: "fixed", top: guides.y, left: 0, right: 0, height: 1, background: "var(--fcms-drop, #ec4899)", zIndex: Z + 3, pointerEvents: "none" }} /> : null}
       <div style={outline} />
       {movable ? (
         <>
@@ -821,8 +821,8 @@ function FloatingToolbar({
     gap: 8,
     padding: "6px 10px",
     background: "var(--fancy-surface-dark,#0f172a)",
-    color: "#fff",
-    border: "1px solid rgba(255,255,255,0.12)",
+    color: "var(--fancy-text-dark,#fff)",
+    border: "1px solid var(--fancy-border-dark,rgba(255,255,255,0.12))",
     borderRadius: 999,
     boxShadow: "0 8px 24px -8px rgba(0,0,0,0.5)",
     zIndex: Z + 2,
@@ -830,7 +830,7 @@ function FloatingToolbar({
     fontSize: 12,
   };
   const swatch: CSSProperties = { width: 22, height: 22, border: "none", background: "transparent", padding: 0, cursor: "pointer" };
-  const num: CSSProperties = { width: 52, background: "var(--fancy-surface-dark,#1e293b)", color: "#fff", border: "1px solid var(--fancy-border-dark,#334155)", borderRadius: 6, padding: "3px 6px", font: "inherit" };
+  const num: CSSProperties = { width: 52, background: "var(--fancy-input-dark,#1e293b)", color: "var(--fancy-text-dark,#fff)", border: "1px solid var(--fancy-border-dark,#334155)", borderRadius: 6, padding: "3px 6px", font: "inherit" };
   return (
     <div style={wrap} onMouseDown={(e) => e.preventDefault()}>
       {isText ? (
@@ -869,17 +869,17 @@ function EditBar({
   onAdd: (kind: AddKind) => void;
 }): ReactElement {
   const [open, setOpen] = useState(false);
-  const bar: CSSProperties = { position: "fixed", top: 12, right: 12, display: "flex", gap: 6, alignItems: "center", padding: 6, background: "var(--fancy-surface-dark,#0f172a)", color: "#fff", borderRadius: 999, boxShadow: "0 8px 24px -8px rgba(0,0,0,0.4)", zIndex: Z + 3, fontFamily: "system-ui, sans-serif", fontSize: 12 };
+  const bar: CSSProperties = { position: "fixed", top: 12, right: 12, display: "flex", gap: 6, alignItems: "center", padding: 6, background: "var(--fancy-surface-dark,#0f172a)", color: "var(--fancy-text-dark,#fff)", borderRadius: 999, boxShadow: "0 8px 24px -8px rgba(0,0,0,0.4)", zIndex: Z + 3, fontFamily: "system-ui, sans-serif", fontSize: 12 };
   const btn: CSSProperties = { font: "inherit", border: "none", background: "transparent", color: "inherit", cursor: "pointer", padding: "4px 8px", borderRadius: 999 };
   return (
     <div style={bar}>
-      <button type="button" style={{ ...btn, background: editing ? "#8b5cf6" : "transparent" }} onClick={onToggle}>
+      <button type="button" style={editing ? { ...btn, background: "var(--fancy-p-accent-500,#8b5cf6)", color: "#fff" } : btn} onClick={onToggle}>
         {editing ? "● Editing" : "Edit"}
       </button>
       {editing ? (
         <>
           <div style={{ position: "relative" }}>
-            <button type="button" style={{ ...btn, background: open ? "#1e293b" : "transparent" }} onClick={() => setOpen((v) => !v)} title="Add an Element (or drag from the right-edge palette)">＋ Element ▾</button>
+            <button type="button" style={{ ...btn, background: open ? "var(--fancy-surface-muted-dark,#1e293b)" : "transparent" }} onClick={() => setOpen((v) => !v)} title="Add an Element (or drag from the right-edge palette)">＋ Element ▾</button>
             {open ? (
               <div style={{ position: "absolute", top: "calc(100% + 6px)", right: 0, background: "var(--fancy-surface-dark,#0f172a)", border: "1px solid var(--fancy-border-dark,#1e293b)", borderRadius: 10, padding: 4, display: "flex", flexDirection: "column", minWidth: 132, boxShadow: "0 12px 32px -10px rgba(0,0,0,0.6)" }}>
                 {ADD_MENU.map((m) => (

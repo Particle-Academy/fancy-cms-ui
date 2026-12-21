@@ -280,13 +280,13 @@ function AddElementMenu({ ed, btn }: { ed: EditorApi; btn: CSSProperties }): Rea
  * dark app. `color-scheme` flips native inputs + scrollbars too.
  */
 const DARK_VARS =
-  "color-scheme:dark;--fcms-bg:var(--fancy-surface-dark,#0b0f19);--fcms-fg:var(--fancy-text-dark,#e5e7eb);--fcms-muted:#94a3b8;--fcms-border:var(--fancy-border-dark,#27272a);" +
-  "--fcms-canvas:var(--fancy-surface-dark,#0f141f);--fcms-input-bg:var(--fancy-input-dark,#111827);--fcms-row-fg:var(--fancy-text-dark,#cbd5e1);" +
-  "--fcms-sel-bg:color-mix(in oklab, #8b5cf6 24%, transparent);--fcms-sel-fg:var(--fancy-p-accent-200,#ddd6fe);" +
+  "color-scheme:dark;--fcms-bg:var(--fancy-surface-dark,#0b0f19);--fcms-fg:var(--fancy-text-dark,#e5e7eb);--fcms-muted:var(--fancy-text-muted-dark,#94a3b8);--fcms-border:var(--fancy-border-dark,#27272a);" +
+  "--fcms-canvas:var(--fancy-surface-dark,#0f141f);--fcms-input-bg:var(--fancy-input-dark,#111827);--fcms-row-fg:var(--fancy-text-soft-dark,#cbd5e1);" +
+  "--fcms-sel-bg:color-mix(in oklab, var(--fancy-p-accent-500,#8b5cf6) 24%, transparent);--fcms-sel-fg:var(--fancy-p-accent-200,#ddd6fe);" +
   "--fcms-drop:#ec4899;--fcms-danger:var(--fancy-p-danger-300,#fca5a5);";
 const LIGHT_VARS =
-  "color-scheme:light;--fcms-bg:var(--fancy-surface,#ffffff);--fcms-fg:var(--fancy-text,#0f172a);--fcms-muted:#64748b;--fcms-border:var(--fancy-border,#e2e8f0);" +
-  "--fcms-canvas:var(--fancy-surface,#f8fafc);--fcms-input-bg:var(--fancy-input,#ffffff);--fcms-row-fg:#334155;--fcms-sel-bg:var(--fancy-p-accent-100,#ede9fe);--fcms-sel-fg:var(--fancy-p-accent-800,#5b21b6);" +
+  "color-scheme:light;--fcms-bg:var(--fancy-surface,#ffffff);--fcms-fg:var(--fancy-text,#0f172a);--fcms-muted:var(--fancy-text-muted,#64748b);--fcms-border:var(--fancy-border,#e2e8f0);" +
+  "--fcms-canvas:var(--fancy-surface,#f8fafc);--fcms-input-bg:var(--fancy-input,#ffffff);--fcms-row-fg:var(--fancy-text-soft,#334155);--fcms-sel-bg:var(--fancy-p-accent-100,#ede9fe);--fcms-sel-fg:var(--fancy-p-accent-800,#5b21b6);" +
   "--fcms-drop:#db2777;--fcms-danger:var(--fancy-p-danger-600,#dc2626);";
 const CHROME_CSS =
   `.fancy-cms-editor{--fcms-accent:var(--fancy-p-accent-500,#8b5cf6);${LIGHT_VARS}}` +

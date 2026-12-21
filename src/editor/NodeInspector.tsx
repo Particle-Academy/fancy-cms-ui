@@ -70,7 +70,7 @@ export function NodeInspector({
       <div style={body}>
         {node.type === "icon" ? <IconFields props={node.props} onChange={onProps} /> : null}
         {"content" in node.props || node.type === "richtext" ? (
-          <p style={{ fontSize: 11, color: "var(--fcms-muted, #94a3b8)", margin: "0 0 12px", lineHeight: 1.45, paddingBottom: 12, borderBottom: "1px solid var(--fcms-border, var(--fancy-border-dark,#1e293b))" }}>
+          <p style={{ fontSize: 11, color: "var(--fcms-muted, var(--fancy-text-muted-dark,#94a3b8))", margin: "0 0 12px", lineHeight: 1.45, paddingBottom: 12, borderBottom: "1px solid var(--fcms-border, var(--fancy-border-dark,#1e293b))" }}>
             ✎ Edit the text <strong>directly on the page</strong> — click in and type. This panel is for layout, style, and bindings.
           </p>
         ) : null}
@@ -200,7 +200,7 @@ function PropField({ name, value, onChange }: { name: string; value: unknown; on
       type="button"
       title={bound ? "Unbind (use a literal value)" : "Bind to data (e.g. item.name)"}
       onClick={() => onChange(bound ? "" : ({ $bind: "" } satisfies Binding))}
-      style={{ background: "none", border: "none", cursor: "pointer", padding: 0, fontSize: 11, color: bound ? "var(--fcms-accent, var(--fancy-p-accent-400,#a78bfa))" : "var(--fcms-muted, #64748b)" }}
+      style={{ background: "none", border: "none", cursor: "pointer", padding: 0, fontSize: 11, color: bound ? "var(--fcms-accent, var(--fancy-p-accent-400,#a78bfa))" : "var(--fcms-muted, var(--fancy-text-muted-dark,#64748b))" }}
     >
       🔗
     </button>
@@ -323,7 +323,7 @@ const fieldLabel: CSSProperties = { fontSize: 10, opacity: 0.6 };
 const input: CSSProperties = {
   width: "100%",
   boxSizing: "border-box",
-  background: "var(--fancy-surface-dark,#0f172a)",
+  background: "var(--fancy-input-dark,#0f172a)",
   color: "var(--fancy-text-dark,#e2e8f0)",
   border: "1px solid var(--fancy-border-dark,#334155)",
   borderRadius: 6,
@@ -332,4 +332,4 @@ const input: CSSProperties = {
   fontSize: 12,
 };
 const iconBtn: CSSProperties = { background: "transparent", border: "none", color: "var(--fancy-text-dark,#e2e8f0)", cursor: "pointer", fontSize: 13, padding: 4, borderRadius: 6 };
-const miniBtn: CSSProperties = { font: "inherit", fontSize: 11, color: "var(--fancy-text-dark,#e2e8f0)", background: "var(--fancy-surface-dark,#334155)", border: "1px solid #475569", borderRadius: 6, padding: "5px 10px", cursor: "pointer" };
+const miniBtn: CSSProperties = { font: "inherit", fontSize: 11, color: "var(--fancy-text-dark,#e2e8f0)", background: "var(--fancy-surface-muted-dark,#334155)", border: "1px solid var(--fancy-border-dark,#475569)", borderRadius: 6, padding: "5px 10px", cursor: "pointer" };

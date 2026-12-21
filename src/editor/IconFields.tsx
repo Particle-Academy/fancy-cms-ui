@@ -2,7 +2,7 @@ import { useId, type CSSProperties } from "react";
 import { iconNames } from "../document/icons";
 
 const field: CSSProperties = { display: "block", margin: "8px 0", fontSize: 12 };
-const control: CSSProperties = { width: "100%", boxSizing: "border-box", padding: "6px 8px", color: "inherit", background: "var(--fcms-input-bg, transparent)", border: "1px solid var(--fcms-border, #94a3b8)", borderRadius: 6 };
+const control: CSSProperties = { width: "100%", boxSizing: "border-box", padding: "6px 8px", color: "inherit", background: "var(--fcms-input-bg, transparent)", border: "1px solid var(--fcms-border, var(--fancy-border-dark,#94a3b8))", borderRadius: 6 };
 
 /** Both authoring surfaces use the same controlled, bounded icon controls. */
 export function IconFields({ props, onChange }: { props: Record<string, unknown>; onChange: (patch: Record<string, unknown>) => void }) {
