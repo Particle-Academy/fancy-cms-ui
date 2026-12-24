@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-12-23
+
 ### Fixed
 
 - **A radius on an image node now rounds the picture.** The radius was written
