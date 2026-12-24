@@ -14,6 +14,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **A radius on an image node now rounds the picture.** The radius was written
+  on the wrapper, which does not clip, so the picture kept square corners unless
+  the node also set `overflow: hidden`. The picture now inherits the wrapper's
+  radius. **What to do:** upgrade together with `particle-academy/fancy-cms` at its
+  matching release, because both must emit the same CSS. Images that already set
+  a radius without clipping will look rounded after the upgrade; set the radius
+  to 0 where you want square corners.
+
 ## [0.15.0] - 2026-12-21
 
 ### Security

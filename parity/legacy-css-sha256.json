@@ -1,13 +1,13 @@
 {
-  "canonical-csp-icons.json": "ad2e151bd2ec9a14bef606e9819cd0e4228fea7b9f4564b92479f97e7b842ba2",
-  "canonical-decorative-hostile.json": "dc6b22d5813d2853eed986948ffd6b14ee208e9aec7162841879421c4511ea80",
-  "canonical-decorative.json": "2472f3a2e552e74a48d650acd5cd067494227a7399fd1bb903097372e5c1000b",
-  "canonical-doc-0.8.json": "e371262f66f3836d1a2e19f7a8f97ea2f0a8887d6b3846534f370f0e721c66a8",
-  "canonical-doc-codec.json": "d85a42158b8a5849b24f4c4bbff9c0b828ac7cc4bc531ec697f1f57d4e3f3822",
-  "canonical-doc-hostile.json": "f69d728e3bd1af70d50e16cb6f626c4c0b43068cf97e46dbdfac9cd2ce434b37",
-  "canonical-doc.json": "5c1dceb423c7d9a92442f5ed64e9e6fc327cf7c517b7156f646138c88e397782",
-  "canonical-icons.json": "7c528e5f8bcf73731ba5e80e425d4861a3545fdf59b0303c7f2eaecb1d0db606",
-  "canonical-image-assets.json": "dc6b22d5813d2853eed986948ffd6b14ee208e9aec7162841879421c4511ea80",
-  "canonical-page-ledgerline.json": "b3aa79d14bcdac30b9beaff1899c3afcad3bcef9663424a1186e389cfe33ff25",
-  "canonical-text-wrap.json": "0c4920fbca54261102c8e9019ae98e7243f2327f01c4494dfb9c4aba6cc19ad7"
+  "canonical-csp-icons.json": "88eadad22a1723577ceb2a00cee18ef7b3fb8fea8b26c7438f80f3fa748aa315",
+  "canonical-decorative-hostile.json": "6407e5274270305a81c7f93aeea2f44a9bc45b136dcd7bac0b21191a793d4676",
+  "canonical-decorative.json": "5a3f9c42e4228b53e377113214327c8996d2e3296ff9223e1d1a8bf1959b89b1",
+  "canonical-doc-0.8.json": "748890c192bf5dc6cbdf59d9c6631120c6139cb84b366679be8668c6813b8662",
+  "canonical-doc-codec.json": "a3ce78a2ac90508c52889f496faf13498300c480e004b3cb4f95404c60f8d62b",
+  "canonical-doc-hostile.json": "7e5a9949e15bfff26d51201754f2ec60a29d77c0aa9481820b11ccd23a8a5e1e",
+  "canonical-doc.json": "dae7d2a6e3335b32b1e7f534b8a726f07325fb5ff8c864aa8b9086b97a3ba254",
+  "canonical-icons.json": "19237b5944f9aa370348477bd0e98ae75abc4acdeb0aca27bd6467c422ad78b1",
+  "canonical-image-assets.json": "6407e5274270305a81c7f93aeea2f44a9bc45b136dcd7bac0b21191a793d4676",
+  "canonical-page-ledgerline.json": "349ea7905ce85c04ba12b5d71d668199fb0728c04ef3f11d575c346f69bf8e4f",
+  "canonical-text-wrap.json": "0cb7d38206a41f6cf4317bd9e007104d056b50e8afb72c0d8c7f99dd547228dd"
 }

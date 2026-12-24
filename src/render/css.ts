@@ -68,7 +68,7 @@ export const BASE_CSS = [
   ":where(ul, ol)[data-cms] {\n  padding-left: 1.25em;\n}",
   ":where(a[data-cms]) {\n  color: inherit;\n}",
   ":where([data-react-fancy-icon]) {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  flex-shrink: 0;\n  width: 1em;\n  height: 1em;\n  vertical-align: middle;\n}",
-  ":where([data-cms] > img) {\n  display: block;\n  height: 100%;\n  object-fit: cover;\n  width: 100%;\n}",
+  ":where([data-cms] > img) {\n  border-radius: inherit;\n  display: block;\n  height: 100%;\n  object-fit: cover;\n  width: 100%;\n}",
   ':where([data-cms] > img[data-cms-fit="contain"]) {\n  object-fit: contain;\n}',
   ':where([data-cms] > img[data-cms-fit="fill"]) {\n  object-fit: fill;\n}',
   ':where([data-cms] > img[data-cms-fit="none"]) {\n  object-fit: none;\n}',
