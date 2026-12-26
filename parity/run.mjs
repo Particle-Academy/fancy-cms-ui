@@ -29,13 +29,18 @@ const files = readdirSync(here).filter((f) => /^canonical.*\.json$/.test(f)).sor
 // Frozen before structured fonts were introduced. Both twins changing together
 // must not silently alter an existing string-font document's stylesheet.
 const legacy=JSON.parse(readFileSync(resolve(here,"legacy-css-sha256.json"),"utf8"));
+// The base stylesheet's literal colours have since become `var(--cms-page_*, <literal>)`.
+// The hashes stay as frozen: putting exactly those literals back must still give
+// the old bytes, which also proves no document changed colour.
+const pageStyles=JSON.parse(readFileSync(resolve(here,"../tests/fixtures/page-style-variables.json"),"utf8")).variables;
+const withLiterals=(css)=>pageStyles.reduce((out,v)=>out.replaceAll(`var(${v.name}, ${v.fallback})`,v.fallback),css);
 for(const file of Object.keys(legacy))if(!files.includes(file))throw new Error(`Missing legacy fixture: ${file}`);
 
 let failed = 0;
 for (const file of files) {
   const docPath = resolve(here, file);
   const jsCss = emitDocCss(JSON.parse(readFileSync(docPath, "utf8")));
-  if(legacy[file]&&createHash("sha256").update(jsCss).digest("hex")!==legacy[file])throw new Error(`Legacy CSS bytes changed: ${file}`);
+  if(legacy[file]&&createHash("sha256").update(withLiterals(jsCss)).digest("hex")!==legacy[file])throw new Error(`Legacy CSS bytes changed: ${file}`);
   // No shell: a fixture's filename must never be read as shell text.
   const phpCss = execFileSync(process.env.FANCY_CMS_PHP || "php", [phpBin, docPath], { encoding: "utf8" });
 

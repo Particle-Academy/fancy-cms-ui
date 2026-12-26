@@ -52,6 +52,24 @@ slugs; `search-backend-packages` (stack `php`) finds `fancy-cms`.
 - **Head styles for SSR:** `cmsHeadStyle(doc)` (Inertia `<Head>`, with
   `includeStyles={false}`), `cmsStyleTag(doc)`, `cmsStyleText(doc)`.
 
+## Page-style variables
+
+Colours of the base stylesheet that a host may override, in its own CSS (for
+example `:root { --cms-page_rule: #cbd5e1; }`). Unset, each paints its default.
+
+| Variable | Paints | Default |
+| --- | --- | --- |
+| `--cms-page_button-text` | primary button text | `#ffffff` |
+| `--cms-page_callout-info`, `--cms-page_callout-info-bg` | info callout: left border, background | `#3b82f6`, `#3b82f614` |
+| `--cms-page_callout-success`, `--cms-page_callout-success-bg` | success callout | `#10b981`, `#10b98114` |
+| `--cms-page_callout-warning`, `--cms-page_callout-warning-bg` | warning callout | `#f59e0b`, `#f59e0b14` |
+| `--cms-page_callout-danger`, `--cms-page_callout-danger-bg` | danger callout | `#ef4444`, `#ef444414` |
+| `--cms-page_code-bg`, `--cms-page_code-text` | code block background, text | `#0b1220`, `#e2e8f0` |
+| `--cms-page_rule` | divider line | `#e2e8f0` |
+
+The underscore is deliberate: a document's theme cannot produce one, so these
+are the host's to set and never a document's.
+
 ## Traps
 
 - **Controlled editors disable local Undo/Redo**, since a snapshot could
