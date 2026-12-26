@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-26
+
 ### Changed
 
 - **The base stylesheet's last fixed colours can be overridden.** Callout
