@@ -35,3 +35,4 @@ export {
   type ElementRegistry,
   type ElementRenderer,
 } from "./registry";
+export { ownsElement, type OwnedElement, type OwnedElementContext, type OwnedElementProps } from "./ownsElement";

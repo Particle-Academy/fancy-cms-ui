@@ -7,7 +7,8 @@ import type { IconSet } from "../document/icons";
 import type { ImageAssetResolver } from "../render/images";
 import {prepareDocFonts,type FontRenderOptions} from "../render/fonts";
 import { wrapFor } from "../render/wrap";
-import { anchorFor, defaultRegistry, elementFor, resolveValue, type DataContext, type ElementRegistry } from "./registry";
+import { anchorFor, defaultRegistry, elementFor, hrefRefused, resolveValue, type DataContext, type ElementRegistry } from "./registry";
+import { isOwned, ownedOutput, type OwnedElement, type OwnedElementContext, type OwnedElementProps } from "./ownsElement";
 import { isIslandNode, pageIslands, renderIsland, type IslandRegistry } from "./islands";
 
 export interface RenderNodeProps extends FontRenderOptions {
@@ -84,8 +85,6 @@ function ValidatedNode({ doc, id, registry = defaultRegistry, data, icons, image
   const island = islands ? own(islands, node.type) : undefined;
   const isIsland = isIslandNode(node, islands);
   const ctx = { node, doc, children: kids, data, icons, imageResolver, islands, resolve, text };
-  const inner = renderer ? renderer(ctx) : island && (island.component || island.load) ? renderIsland(island, ctx) : isIsland ? null : kids;
-
   // The [data-cms] element is the semantic element itself (h1-h6, p, a, ul,
   // section, nav ...), so the node's emitted CSS styles the real element.
   const { tag, attrs } = elementFor(node, text);
@@ -97,17 +96,24 @@ function ValidatedNode({ doc, id, registry = defaultRegistry, data, icons, image
     node.type === "list" ? "" : text(node.props.content),
     Array.isArray(listItems) ? listItems.map((item) => (item === null || item === undefined ? "" : String(item))) : [],
   );
-  return createElement(
-    tag,
-    {
-      "data-cms": node.id,
-      "data-cms-island": isIsland ? node.type : undefined,
-      className: node.className,
-      ...(anchor ? { id: anchor } : {}),
-      ...attrs,
-      ...(wrap ? { "data-cms-wrap": wrap } : {}),
-      ...(decorativeSafe && ["frame", "shape"].includes(node.type) && node.props.decorative === true ? { "aria-hidden": "true" } : {}),
-    },
-    inner,
-  );
+  // One set of attributes, whoever draws the element: the page below, or an
+  // ownsElement() renderer that spreads them onto its own root.
+  const elementProps = {
+    "data-cms": node.id,
+    ...(isIsland ? { "data-cms-island": node.type } : {}),
+    ...(node.className === undefined ? {} : { className: node.className }),
+    ...(anchor ? { id: anchor } : {}),
+    ...attrs,
+    ...(wrap ? { "data-cms-wrap": wrap } : {}),
+    ...(decorativeSafe && ["frame", "shape"].includes(node.type) && node.props.decorative === true ? { "aria-hidden": "true" } : {}),
+  };
+
+  if (renderer && isOwned(renderer)) {
+    const element: OwnedElement = { tag, props: elementProps as OwnedElementProps, hrefRefused: hrefRefused(node, text) };
+    const owned: OwnedElementContext = { ...ctx, element };
+    return ownedOutput(node.type, element, renderer(owned));
+  }
+
+  const inner = renderer ? renderer(ctx) : island && (island.component || island.load) ? renderIsland(island, ctx) : isIsland ? null : kids;
+  return createElement(tag, elementProps, inner);
 }

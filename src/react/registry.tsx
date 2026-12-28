@@ -32,8 +32,11 @@ export interface ElementContext {
 }
 
 /**
- * Renders the INNER content of a node. The outer `[data-cms]` wrapper is added
- * by {@link RenderNode}, so a renderer only returns what goes inside.
+ * Renders the INNER content of a node. The outer `[data-cms]` element is added
+ * by {@link RenderNode}, so a renderer only returns what goes inside. For a
+ * `button` or `link` that element is the `<a>` itself, so the output must not
+ * be a link or a button. To draw the element yourself, wrap the renderer in
+ * `ownsElement()`.
  */
 export type ElementRenderer = (ctx: ElementContext) => ReactNode;
 
@@ -82,6 +85,13 @@ export function safeHref(raw: string): string | null {
   const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(probe);
   if (scheme && !SAFE_SCHEMES.has(scheme[1]!.toLowerCase())) return null;
   return href;
+}
+
+/** Whether a button or link node carries an href that {@link safeHref} refused. */
+export function hrefRefused(node: Node, text: (v: Bound<Json> | undefined) => string): boolean {
+  if (node.type !== "button" && node.type !== "link") return false;
+  const raw = text(node.props.href);
+  return raw.trim() !== "" && safeHref(raw) === null;
 }
 
 /** What `props.anchor` must look like to become an `id`: a lowercase slug, 64 chars at most. */

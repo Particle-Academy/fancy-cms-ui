@@ -52,6 +52,43 @@ slugs; `search-backend-packages` (stack `php`) finds `fancy-cms`.
 - **Head styles for SSR:** `cmsHeadStyle(doc)` (Inertia `<Head>`, with
   `includeStyles={false}`), `cmsStyleTag(doc)`, `cmsStyleText(doc)`.
 
+## Custom element renderers
+
+`registry` on `CmsPage` / `CmsRegion` replaces how a node type is drawn
+(`{ ...defaultRegistry, button: ... }`). There are two forms:
+
+- **A plain renderer returns what goes INSIDE the node's element.** The page
+  creates that element: for a `button` or `link` with an href it is the `<a>`.
+  So a plain `button` or `link` renderer must not return a link or a button;
+  that would be a link inside a link.
+- **`ownsElement(renderer)` draws the node's own element.** The page adds
+  nothing around it. The renderer gets `element`: `{ tag, props, hrefRefused }`.
+
+```tsx
+import { defaultRegistry, ownsElement } from "@particle-academy/fancy-cms-ui/react";
+
+const registry = {
+  ...defaultRegistry,
+  button: ownsElement(({ element, node, text }) => {
+    const { tag: Tag, props } = element;
+    const label = text(node.props.label) || "Button";
+    // No link, or a refused one: draw text, not a button that does nothing.
+    if (!props.href) return <Tag {...props}>{label}</Tag>;
+    // Spread props LAST, so nothing here replaces the checked href or data-cms.
+    // That also replaces className, so merge yours by hand.
+    return <Button color="violet" {...props} className={["cta", props.className].filter(Boolean).join(" ")}>{label}</Button>;
+  }),
+};
+```
+
+- **`element.props.href` is the checked link; use it and never
+  `node.props.href`.** An unsafe link (`javascript:` and the like) is refused:
+  `props.href` is absent and `element.hrefRefused` is true.
+- `element.props` must reach exactly one element, because the page's CSS targets
+  its `data-cms`. A development build warns once per node type when it does not,
+  or when the drawn link is not the checked one.
+- `repeater` nodes are always drawn by the page.
+
 ## Page-style variables
 
 Colours of the base stylesheet that a host may override, in its own CSS (for
