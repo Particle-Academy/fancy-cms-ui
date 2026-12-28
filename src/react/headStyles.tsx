@@ -3,7 +3,7 @@
  */
 import { useInsertionEffect, type ReactElement } from "react";
 import type { PageDoc } from "../document/types";
-import type { FontRenderOptions } from "../render/fonts";
+import type { CssRenderOptions } from "../render/css";
 import { cmsStyleText, styleKey } from "../render/style-tag";
 
 /** One style element per document key, shared by every mounted page that renders it. */
@@ -62,6 +62,6 @@ export function useCmsHeadStyles(key: string, css: string): void {
  * `cmsStyleTag(doc)`. A head API that wants the text alone takes
  * `cmsStyleText(doc)` directly.
  */
-export function cmsHeadStyle(doc: PageDoc, options: FontRenderOptions = {}): ReactElement {
+export function cmsHeadStyle(doc: PageDoc, options: CssRenderOptions = {}): ReactElement {
   return <style data-cms-styles={styleKey(doc)}>{cmsStyleText(doc, options)}</style>;
 }

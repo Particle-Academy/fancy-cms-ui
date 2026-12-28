@@ -37,20 +37,21 @@ const withLiterals=(css)=>pageStyles.reduce((out,v)=>out.replaceAll(`var(${v.nam
 for(const file of Object.keys(legacy))if(!files.includes(file))throw new Error(`Missing legacy fixture: ${file}`);
 
 let failed = 0;
-for (const file of files) {
+// Every document in both breakpoint modes; the frozen hashes are the default mode's.
+for (const [file, breakpoints] of files.flatMap((f) => [[f, "viewport"], [f, "container"]])) {
   const docPath = resolve(here, file);
-  const jsCss = emitDocCss(JSON.parse(readFileSync(docPath, "utf8")));
-  if(legacy[file]&&createHash("sha256").update(withLiterals(jsCss)).digest("hex")!==legacy[file])throw new Error(`Legacy CSS bytes changed: ${file}`);
+  const jsCss = emitDocCss(JSON.parse(readFileSync(docPath, "utf8")), { breakpoints });
+  if(breakpoints==="viewport"&&legacy[file]&&createHash("sha256").update(withLiterals(jsCss)).digest("hex")!==legacy[file])throw new Error(`Legacy CSS bytes changed: ${file}`);
   // No shell: a fixture's filename must never be read as shell text.
-  const phpCss = execFileSync(process.env.FANCY_CMS_PHP || "php", [phpBin, docPath], { encoding: "utf8" });
+  const phpCss = execFileSync(process.env.FANCY_CMS_PHP || "php", [phpBin, docPath, breakpoints], { encoding: "utf8" });
 
   if (jsCss === phpCss) {
-    console.log(`PARITY PASS  ${file}: byte-identical CSS (${jsCss.length} bytes).`);
+    console.log(`PARITY PASS  ${file} (${breakpoints}): byte-identical CSS (${jsCss.length} bytes).`);
     continue;
   }
 
   failed++;
-  console.log(`PARITY FAIL  ${file}: outputs differ.`);
+  console.log(`PARITY FAIL  ${file} (${breakpoints}): outputs differ.`);
   const a = jsCss.split("\n");
   const b = phpCss.split("\n");
   for (let i = 0; i < Math.max(a.length, b.length); i++) {
@@ -65,6 +66,6 @@ for (const file of files) {
   console.log("--- PHP ---\n" + phpCss);
 }
 
-console.log(`\n${files.length - failed} of ${files.length} canonical documents in parity.`);
+console.log(`\n${files.length * 2 - failed} of ${files.length * 2} canonical stylesheets in parity (${files.length} documents, both breakpoint modes).`);
 fontParity(phpBin);
 process.exit(failed ? 1 : 0);

@@ -275,7 +275,8 @@ What review scores:
 ## 7. Responsive
 
 - **Breakpoints** are `base` (0), `md` (768px) and `lg` (1024px). 1280 renders
-  the `lg` styles.
+  the `lg` styles. They measure the window; for a page in a panel, render with
+  `breakpoints="container"` and they measure the page.
 - **No horizontal overflow at 375, 768 or 1280.** Measure
   `document.documentElement.scrollWidth`; don't eyeball it. A `grid` with
   `columnMin` cannot overflow by itself. Fixed widths and wide `free` layouts

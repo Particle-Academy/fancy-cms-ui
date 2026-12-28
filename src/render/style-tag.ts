@@ -24,8 +24,7 @@
  *     document in `document.head`, reusing an identical one the server put there.
  */
 import type { PageDoc } from "../document/types";
-import { emitDocCss } from "./css";
-import type { FontRenderOptions } from "./fonts";
+import { emitDocCss, type CssRenderOptions } from "./css";
 
 /** The attribute value a document's style element carries: its id, so each document has one. */
 export function styleKey(doc: PageDoc): string {
@@ -76,7 +75,7 @@ export function styleTagHtml(key: string, css: string): string {
  * with its own head API, for example Inertia's `<Head><style>`. Empty for an
  * empty document.
  */
-export function cmsStyleText(doc: PageDoc, options: FontRenderOptions = {}): string {
+export function cmsStyleText(doc: PageDoc, options: CssRenderOptions = {}): string {
   return styleText(emitDocCss(doc, options));
 }
 
@@ -87,7 +86,7 @@ export function cmsStyleText(doc: PageDoc, options: FontRenderOptions = {}): str
  * {@link styleText} neutralises `</` and `<!` again, so the CSS cannot close
  * the element even if one of those gates regresses.
  */
-export function cmsStyleTag(doc: PageDoc, options: FontRenderOptions = {}): string {
+export function cmsStyleTag(doc: PageDoc, options: CssRenderOptions = {}): string {
   const css = emitDocCss(doc, options);
   return css === "" ? "" : styleTagHtml(styleKey(doc), css);
 }

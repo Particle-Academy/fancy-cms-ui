@@ -20,7 +20,7 @@ import {
 } from "../document/types";
 import { own } from "../document/own";
 import {prepareDocFonts,type FontRenderOptions} from "./fonts";
-import { INFOGRAPHIC_CSS, isInfographicType } from "./infographics";
+import { INFOGRAPHIC_CSS, NOWRAP_CSS, isInfographicType, mayNotWrap } from "./infographics";
 import { INPUT_CSS } from "./inputs";
 
 /**
@@ -348,8 +348,42 @@ function serializeRule(selector: string, decls: Record<string, string>, indent: 
   return `${indent}${selector} {\n${body}\n${indent}}`;
 }
 
+/**
+ * What a page's `md` and `lg` styles measure: the window, or the page's own
+ * width. The host chooses it for each render; a document never stores it.
+ */
+export type BreakpointMode = "viewport" | "container";
+
+export interface CssRenderOptions extends FontRenderOptions {
+  /**
+   * `"container"` makes `md` and `lg` follow the width of the page itself, for a
+   * page in a panel narrower than the window. Default: `"viewport"`. Give the
+   * page and its stylesheet the same value.
+   */
+  breakpoints?: BreakpointMode;
+}
+
+/** The host's option, checked: a typo must not silently render the other mode. */
+export function breakpointMode(raw: BreakpointMode = "viewport"): BreakpointMode {
+  if (raw !== "viewport" && raw !== "container") throw new Error('[fancy-cms] breakpoints must be "viewport" or "container".');
+  return raw;
+}
+
+/**
+ * The element around a page in container mode. A size container takes no width
+ * from its content, so `width` keeps it open where its parent would shrink it.
+ */
+export const PAGE_CONTAINER_CSS = `/* fancy-cms page container */
+
+[data-cms-page] {
+  container-name: cms-page;
+  container-type: inline-size;
+  width: 100%;
+}`;
+
 /** Emit the full stylesheet for a document. Deterministic. */
-export function emitDocCss(doc: PageDoc, options: FontRenderOptions = {}): string {
+export function emitDocCss(doc: PageDoc, options: CssRenderOptions = {}): string {
+  const container = breakpointMode(options.breakpoints) === "container";
   if (!hasNodeMap(doc)) return "";
 
   const breakpointPx = DEFAULT_BREAKPOINTS;
@@ -390,7 +424,7 @@ export function emitDocCss(doc: PageDoc, options: FontRenderOptions = {}): strin
         ...(bpStyle ? visibilityDecls(node, bpStyle, false) : {}),
       };
       const inner = serializeRule(selector, decls, "  ");
-      if (inner) blocks.push(`@media (min-width: ${px}px) {\n${inner}\n}`);
+      if (inner) blocks.push(`${container ? "@container cms-page" : "@media"} (min-width: ${px}px) {\n${inner}\n}`);
     }
   }
 
@@ -399,7 +433,8 @@ export function emitDocCss(doc: PageDoc, options: FontRenderOptions = {}): strin
   if (blocks.length === 0 && Object.keys(doc.nodes).length === 0) return "";
   // The infographic block only for pages that place one, so the rest pay nothing.
   const infographics = Object.values(doc.nodes).some((n) => typeof n === "object" && n !== null && isInfographicType((n as Node).type));
+  const nowrap = Object.values(doc.nodes).some((n) => typeof n === "object" && n !== null && mayNotWrap(n as Node));
   // The same for page inputs.
   const inputs = Object.values(doc.nodes).some((n) => typeof n === "object" && n !== null && (n as Node).type === "input");
-  return [BASE_CSS, ...(infographics ? [INFOGRAPHIC_CSS] : []), ...(inputs ? [INPUT_CSS] : []), ...blocks].join("\n\n") + "\n";
+  return [BASE_CSS, ...(container ? [PAGE_CONTAINER_CSS] : []), ...(infographics ? [INFOGRAPHIC_CSS] : []), ...(nowrap ? [NOWRAP_CSS] : []), ...(inputs ? [INPUT_CSS] : []), ...blocks].join("\n\n") + "\n";
 }

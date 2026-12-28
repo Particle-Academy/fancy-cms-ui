@@ -31,6 +31,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `valueLabels` on the `react-fancy:Chart` island changes or translates the words
   for a missing value (`missing`, `noValue`, `incomplete`). Nothing to do.
+- **Table columns can show dates.** Give a column `"format": "date"` and, if you
+  like, `dateStyle` short, medium (the default) or long. The value is a calendar
+  date or an ISO date-time, and the day printed is the one written in it, in any
+  time zone. The words follow the new page setting `meta.locale` (en, es, de, ru
+  or zh; anything else is English), which changes nothing else on the page.
+  Sorting goes by time. **What to do:** nothing for existing pages: a column
+  without the format prints as before. To use it, upgrade together with
+  `particle-academy/fancy-cms` at its matching release, and send dates in ISO form.
+- **`nowrap` on a table column** keeps its cells on one line, and the table
+  scrolls sideways when it is too wide. Date columns do this by default.
+  **What to do:** set `"nowrap": false` on a date column that should wrap. A
+  table whose `columns` are bound to host data gets one short rule more in its
+  stylesheet; an app that compares stored CSS regenerates its copy once.
+- **A page in a panel can follow the panel's width.** `<CmsPage breakpoints="container">`
+  makes the `md` and `lg` styles measure the page itself instead of the window,
+  and puts one element around the page. **What to do:** nothing unless you want
+  it: the default prints the same bytes as before. If you turn it on, give the
+  page and its stylesheet the same value, on the server and in the browser, and
+  read the limits in `AGENTS.md`: `vw` and `vh`, and the kit components on the
+  page, still follow the window.
 
 ## [0.17.0] - 2026-12-27
 

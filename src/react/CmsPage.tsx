@@ -3,17 +3,18 @@ import type { PageDoc } from "../document/types";
 import type { IconSet } from "../document/icons";
 import { rootIds } from "../document/reduce";
 import { migrateDoc, type LegacyPageDoc } from "../document/migrate";
-import { emitDocCss } from "../render/css";
+import { breakpointMode, emitDocCss, type CssRenderOptions } from "../render/css";
 import type { ImageAssetResolver } from "../render/images";
-import {prepareDocFonts,type FontRenderOptions} from "../render/fonts";
+import {prepareDocFonts} from "../render/fonts";
 import { styleKey } from "../render/style-tag";
 import { renderNodes } from "./RenderNode";
 import { defaultRegistry, type DataContext, type ElementRegistry } from "./registry";
 import type { IslandRegistry } from "./islands";
 import { useCmsHeadStyles } from "./headStyles";
+import { PageContainer } from "./PageContainer";
 import { InputsProvider, usePageInputs, type PageInputProps } from "./inputs";
 
-export interface CmsPageProps extends FontRenderOptions, PageInputProps {
+export interface CmsPageProps extends CssRenderOptions, PageInputProps {
   doc: LegacyPageDoc | PageDoc;
   registry?: ElementRegistry;
   /** Data context that `{ $bind: "…" }` props + repeaters resolve against. */
@@ -47,6 +48,7 @@ export function CmsPage({
   islands,
   fontResolver,
   fontDisplay,
+  breakpoints,
   includeStyles = true,
   inputs,
   defaultInputs,
@@ -59,9 +61,13 @@ export function CmsPage({
   // migrated host nothing.
   const doc = useMemo(() => migrateDoc(input), [input]);
   // Even a host supplying its own stylesheet must resolve structured fonts.
-  const css=includeStyles ? emitDocCss(doc,{fontResolver,fontDisplay}) : (prepareDocFonts(doc,{fontResolver,fontDisplay}), "");
+  const css=includeStyles ? emitDocCss(doc,{fontResolver,fontDisplay,breakpoints}) : (prepareDocFonts(doc,{fontResolver,fontDisplay}), "");
   useCmsHeadStyles(styleKey(doc), css);
   const page = usePageInputs(doc, data, { inputs, defaultInputs, onInputsChange, loadData });
 
-  return <InputsProvider state={page.state}>{renderNodes({ doc, ids: rootIds(doc), registry, data: page.data, icons, imageResolver, islands })}</InputsProvider>;
+  return (
+    <PageContainer mode={breakpointMode(breakpoints)}>
+      <InputsProvider state={page.state}>{renderNodes({ doc, ids: rootIds(doc), registry, data: page.data, icons, imageResolver, islands })}</InputsProvider>
+    </PageContainer>
+  );
 }

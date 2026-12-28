@@ -215,6 +215,12 @@ export interface PageMeta {
   title: string;
   slug: string;
   scrollMode: ScrollMode;
+  /**
+   * The page's language as a tag (`de`, `es-MX`), for the words the renderer
+   * writes itself: dates in tables. Built in: en, es, de, ru, zh; anything else
+   * is English. Numbers do not follow it.
+   */
+  locale?: string;
   seo?: Record<string, string>;
 }
 

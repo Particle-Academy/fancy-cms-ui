@@ -12,6 +12,8 @@
  * same way (`FancyCms\Render\Infographics` is the PHP twin), so the markup is
  * byte-identical — see tests/fixtures/infographics.json.
  */
+import { isBinding } from "../document/types";
+import { dateInstant, dateLocale, dateStyle, formatDate, type DateStyle } from "./date-format";
 import { formatNumber, formatSpec, signedNumber, toNumber, type NumberFormatSpec } from "./number-format";
 
 export const INFOGRAPHIC_TYPES = ["chart", "kpi", "table", "leaderboard"] as const;
@@ -157,8 +159,12 @@ export interface TableColumn {
   key: string;
   label: string;
   spec: NumberFormatSpec | null;
+  /** The style of a `format: "date"` column, else null. */
+  date: DateStyle | null;
   align: "start" | "center" | "end";
   total: Total | null;
+  /** Keep the column's body and totals cells on one line. */
+  nowrap: boolean;
 }
 export interface TableModel {
   valid: boolean;
@@ -184,30 +190,49 @@ function tableColumns(raw: unknown): TableColumn[] {
     const label = own(c, "label");
     const format = own(c, "format");
     const spec = typeof format === "string" && ["number", "currency", "percent"].includes(format) ? formatSpec({ format, currency: own(c, "currency"), decimals: own(c, "decimals") }) : null;
+    const date = format === "date" ? dateStyle(own(c, "dateStyle")) : null;
+    const nowrap = own(c, "nowrap");
     out.push({
       key,
       label: typeof label === "string" && label !== "" ? label : key,
       spec,
+      date,
       align: oneOf(own(c, "align"), ["start", "center", "end"] as const, spec ? "end" : "start"),
       total: oneOf<Total | "">(own(c, "total"), TOTALS, "") || null,
+      nowrap: typeof nowrap === "boolean" ? nowrap : date !== null,
     });
   }
   return out;
 }
 
+/**
+ * Whether a node's page needs {@link NOWRAP_CSS}. The emitter has no data, so a
+ * table whose columns come from host data counts as needing it.
+ */
+export function mayNotWrap(node: { type?: unknown; props?: unknown }): boolean {
+  if (node.type !== "table" || !isRecord(node.props)) return false;
+  const columns = own(node.props, "columns");
+  return isBinding(columns) || tableColumns(columns).some((c) => c.nowrap);
+}
+
 interface SortValue {
   rank: number;
   num: number;
+  nanos: number;
   str: string;
 }
-function sortValue(v: unknown): SortValue {
+/** Dates (in a date column only) come first, then numbers, then text, then the rest. */
+function sortValue(v: unknown, asDate: boolean): SortValue {
+  const instant = asDate ? dateInstant(v) : null;
+  if (instant) return { rank: -1, num: instant[0], nanos: instant[1], str: "" };
   const n = toNumber(v);
-  if (n !== null) return { rank: 0, num: n, str: "" };
-  if (typeof v === "string") return { rank: 1, num: 0, str: v };
-  return { rank: 2, num: 0, str: "" };
+  if (n !== null) return { rank: 0, num: n, nanos: 0, str: "" };
+  if (typeof v === "string") return { rank: 1, num: 0, nanos: 0, str: v };
+  return { rank: 2, num: 0, nanos: 0, str: "" };
 }
 
-export function tableModel(props: Props): TableModel {
+/** `locale` is the page's stored `meta.locale`; it changes dates only. */
+export function tableModel(props: Props, locale?: unknown): TableModel {
   const caption = text(props.caption);
   const columns = tableColumns(props.columns);
   const rawRows = props.rows;
@@ -221,17 +246,20 @@ export function tableModel(props: Props): TableModel {
 
   let ordered = records;
   if (sort) {
-    const decorated = records.map((row, index) => ({ row, index, v: sortValue(own(row, sort.key)) }));
+    const asDate = columns.some((c) => c.key === sort.key && c.date !== null);
+    const decorated = records.map((row, index) => ({ row, index, v: sortValue(own(row, sort.key), asDate) }));
     decorated.sort((a, b) => {
       if (a.v.rank !== b.v.rank) return a.v.rank - b.v.rank;
-      let c = a.v.rank === 0 ? (a.v.num < b.v.num ? -1 : a.v.num > b.v.num ? 1 : 0) : a.v.rank === 1 ? compareStrings(a.v.str, b.v.str) : 0;
+      let c = a.v.rank <= 0 ? Math.sign(a.v.num - b.v.num) || Math.sign(a.v.nanos - b.v.nanos) : a.v.rank === 1 ? compareStrings(a.v.str, b.v.str) : 0;
       if (sort.dir === "desc") c = -c;
       return c !== 0 ? c : a.index - b.index;
     });
     ordered = decorated.map((d) => d.row);
   }
 
+  const language = dateLocale(locale);
   const cell = (col: TableColumn, v: unknown): string => {
+    if (col.date) return formatDate(v, col.date, language) ?? cellText(v);
     if (col.spec) {
       const n = toNumber(v);
       if (n !== null) return formatNumber(n, col.spec);
@@ -571,5 +599,21 @@ export const INFOGRAPHIC_CSS = `/* fancy-cms infographics */
 
   :where([data-cms-kpi], [data-cms-table], [data-cms-leaderboard], figure[data-cms-chart]) {
     break-inside: avoid;
+  }
+}`;
+
+/**
+ * Sent after the block above, only on a page with a table that may use it
+ * ({@link mayNotWrap}). Paper cannot scroll sideways, so in print the text wraps.
+ */
+export const NOWRAP_CSS = `/* fancy-cms table cells on one line */
+
+:where([data-cms-nowrap]) {
+  white-space: nowrap;
+}
+
+@media print {
+  :where([data-cms-nowrap]) {
+    white-space: normal;
   }
 }`;

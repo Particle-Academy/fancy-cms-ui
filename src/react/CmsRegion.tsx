@@ -2,16 +2,17 @@ import type { ReactElement } from "react";
 import type { PageDoc } from "../document/types";
 import type { IconSet } from "../document/icons";
 import type { ImageAssetResolver } from "../render/images";
-import { emitDocCss } from "../render/css";
+import { breakpointMode, emitDocCss, type CssRenderOptions } from "../render/css";
 import { styleKey } from "../render/style-tag";
 import { renderNodes } from "./RenderNode";
-import {prepareDocFonts,type FontRenderOptions} from "../render/fonts";
+import {prepareDocFonts} from "../render/fonts";
 import { defaultRegistry, type DataContext, type ElementRegistry } from "./registry";
 import type { IslandRegistry } from "./islands";
 import { useCmsHeadStyles } from "./headStyles";
+import { PageContainer } from "./PageContainer";
 import { InputsProvider, usePageInputs, type PageInputProps } from "./inputs";
 
-export interface CmsRegionProps extends FontRenderOptions, PageInputProps {
+export interface CmsRegionProps extends CssRenderOptions, PageInputProps {
   doc: PageDoc;
   /** Root node id of the region to render (a section, or any node). */
   root: string;
@@ -41,14 +42,19 @@ export function CmsRegion({
   data,
   fontResolver,
   fontDisplay,
+  breakpoints,
   includeStyles = true,
   inputs,
   defaultInputs,
   onInputsChange,
   loadData,
 }: CmsRegionProps): ReactElement {
-  const css=includeStyles ? emitDocCss(doc,{fontResolver,fontDisplay}) : (prepareDocFonts(doc,{fontResolver,fontDisplay}), "");
+  const css=includeStyles ? emitDocCss(doc,{fontResolver,fontDisplay,breakpoints}) : (prepareDocFonts(doc,{fontResolver,fontDisplay}), "");
   useCmsHeadStyles(styleKey(doc), css);
   const page = usePageInputs(doc, data, { inputs, defaultInputs, onInputsChange, loadData });
-  return <InputsProvider state={page.state}>{renderNodes({doc,ids:[root],registry,data:page.data,icons,imageResolver,islands})}</InputsProvider>;
+  return (
+    <PageContainer mode={breakpointMode(breakpoints)}>
+      <InputsProvider state={page.state}>{renderNodes({doc,ids:[root],registry,data:page.data,icons,imageResolver,islands})}</InputsProvider>
+    </PageContainer>
+  );
 }

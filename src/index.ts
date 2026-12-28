@@ -31,6 +31,7 @@ export { emitDocCss } from "./render/css";
 // The infographic kit, the island catalogue, and the data-request seam.
 export { INFOGRAPHIC_TYPES, isInfographicType, EMPTY_TEXT, type InfographicType } from "./render/infographics";
 export { formatNumber, formatSpec, signedNumber, toNumber, type NumberFormatKind, type NumberFormatSpec } from "./render/number-format";
+export { DATE_LOCALES, DATE_STYLES, dateLocale, formatDate, type DateLocale, type DateStyle } from "./render/date-format";
 export { BUILTIN_ISLAND_CATALOGUE, ISLAND_TYPE_PATTERN, islandCatalogue, type IslandCatalogueJson, type IslandDescriptor, type IslandHydration, type JsonSchema } from "./islands/catalogue";
 export { dataQueries, dataRequests, expectedShape, type DataQuery, type DataQueryOptions, type DataRequest } from "./document/data";
 // Page inputs (phase 2): declarations, normalised values, and their query-string form.

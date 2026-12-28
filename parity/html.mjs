@@ -36,16 +36,18 @@ for (const [index, name] of iconNames().entries()) {
   fullDoc.nodes[id] = { id, type: "icon", parent: null, order: name, props: { name, decorative: index % 2 === 0, label: `${name} <label> & \"quoted\"` }, style: { base: {} } };
 }
 writeFileSync(fullPath, JSON.stringify(fullDoc));
-const cases = [...files.map(file => ({ file, docPath: resolve(here, file) })), { file: "all 1803 Lucide names/aliases", docPath: fullPath }];
+const cases = [...files.flatMap(file => ["viewport", "container"].map(breakpoints => ({ file: `${file} (${breakpoints})`, docPath: resolve(here, file), breakpoints }))), { file: "all 1803 Lucide names/aliases", docPath: fullPath }];
 
 let failed = 0;
-for (const { file, docPath } of cases) {
+const emptyPath = resolve(scratch, "empty.json");
+writeFileSync(emptyPath, "{}");
+for (const { file, docPath, breakpoints = "viewport" } of cases) {
   const doc = JSON.parse(readFileSync(docPath, "utf8"));
-  const jsHtml = renderToStaticMarkup(createElement(CmsPage, { doc, icons, imageResolver, includeStyles: false }));
+  const jsHtml = renderToStaticMarkup(createElement(CmsPage, { doc, icons, imageResolver, breakpoints, includeStyles: false }));
   let phpHtml;
   try {
     // No shell: a fixture's filename must never be read as shell text.
-    phpHtml = execFileSync(process.env.FANCY_CMS_PHP || "php", [phpBin, docPath, assetPath], { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
+    phpHtml = execFileSync(process.env.FANCY_CMS_PHP || "php", [phpBin, docPath, assetPath, emptyPath, emptyPath, breakpoints], { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
   } catch (e) {
     failed++;
     console.log(`HTML PARITY FAIL  ${file}: the PHP renderer could not run (${e.message.split("\n")[0]})`);
@@ -74,12 +76,14 @@ for (const { file, docPath } of cases) {
 // The infographic spec WITH its data contexts: the canonical documents above
 // render against no data, so bound values would only ever exercise the empty
 // state. Each fixture case goes through both engines with its own data.
-const spec = JSON.parse(readFileSync(resolve(here, "../tests/fixtures/infographics.json"), "utf8"));
+// date-columns.json carries the page language of each case too.
+const spec = { cases: ["infographics", "date-columns"].flatMap((name) => JSON.parse(readFileSync(resolve(here, `../tests/fixtures/${name}.json`), "utf8")).cases) };
 const caseDoc = resolve(scratch, "case-doc.json");
 const caseData = resolve(scratch, "case-data.json");
 let dataFailed = 0;
 for (const c of spec.cases) {
-  const doc = { ...emptyDoc("infographic-case"), nodes: Object.fromEntries(c.nodes.map((n) => [n.id, n])) };
+  const empty = emptyDoc("infographic-case");
+  const doc = { ...empty, meta: { ...empty.meta, ...c.meta }, nodes: Object.fromEntries(c.nodes.map((n) => [n.id, n])) };
   writeFileSync(caseDoc, JSON.stringify(doc));
   writeFileSync(caseData, JSON.stringify(c.data));
   const jsHtml = renderToStaticMarkup(createElement(CmsPage, { doc, data: c.data, includeStyles: false }));
@@ -128,11 +132,12 @@ for (const c of inputSpec.cases) {
 }
 console.log(`${inputSpec.cases.length - inputFailed} of ${inputSpec.cases.length} input cases in HTML parity with their data and values.`);
 failed += inputFailed;
+unlinkSync(emptyPath);
 unlinkSync(caseInputs);
 unlinkSync(caseDoc);
 unlinkSync(caseData);
 
 unlinkSync(fullPath);
 rmdirSync(scratch);
-console.log(`\n${cases.length - failed} of ${cases.length} canonical documents in HTML parity.`);
+console.log(`\n${cases.length - failed} of ${cases.length} canonical renders in HTML parity.`);
 process.exit(failed ? 1 : 0);

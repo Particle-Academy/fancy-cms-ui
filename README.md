@@ -289,7 +289,8 @@ const doc = { ...page, nodes: { ...page.nodes,
   data table; the canvas (`@particle-academy/fancy-echarts`, an optional peer:
   install it if you place charts) loads when the chart nears the viewport.
 - `kpi`: value, label, delta and trend, formatted as number, currency or percent.
-- `table`: typed columns, `sort`, and a `totals` row.
+- `table`: typed columns (number, currency, percent, date), `sort`, and a
+  `totals` row. Dates follow the page's `meta.locale`.
 - `leaderboard`: ranked rows; ties share a rank.
 
 Missing or malformed data renders an empty state. `dataRequests(doc)` lists

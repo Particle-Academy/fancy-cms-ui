@@ -6,6 +6,7 @@
  * `<!-- -->` comment the PHP renderer would not write).
  */
 import { useRef, useState, type ReactElement, type ReactNode } from "react";
+import type { PageMeta } from "../document/types";
 import type { ElementContext } from "./registry";
 import { IslandBoundary, resolvedProps, useIsland } from "./islands";
 import { chartCell, chartModel, kpiModel, leaderboardModel, tableModel } from "../render/infographics";
@@ -32,7 +33,7 @@ export function renderKpi(ctx: ElementContext): ReactNode {
 }
 
 export function renderTable(ctx: ElementContext): ReactNode {
-  const m = tableModel(resolvedProps(ctx));
+  const m = tableModel(resolvedProps(ctx), (ctx.doc.meta as PageMeta | undefined)?.locale);
   if (!m.valid) return empty(m.empty);
   return (
     <table>
@@ -50,7 +51,7 @@ export function renderTable(ctx: ElementContext): ReactNode {
         {m.rows.map((row, i) => (
           <tr key={i}>
             {row.map((cell, j) => (
-              <td key={j} data-cms-align={align(m.columns[j]!.align)}>
+              <td key={j} data-cms-align={align(m.columns[j]!.align)} data-cms-nowrap={m.columns[j]!.nowrap ? "" : undefined}>
                 {cell}
               </td>
             ))}
@@ -61,7 +62,7 @@ export function renderTable(ctx: ElementContext): ReactNode {
         <tfoot>
           <tr>
             {m.totals.map((cell, j) => (
-              <td key={j} data-cms-align={align(m.columns[j]!.align)}>
+              <td key={j} data-cms-align={align(m.columns[j]!.align)} data-cms-nowrap={m.columns[j]!.nowrap ? "" : undefined}>
                 {cell}
               </td>
             ))}

@@ -8,6 +8,7 @@ export { RenderNode, type RenderNodeProps } from "./RenderNode";
 export { CmsPage, type CmsPageProps } from "./CmsPage";
 export { CmsRegion, type CmsRegionProps } from "./CmsRegion";
 export { cmsHeadStyle, useCmsHeadStyles } from "./headStyles";
+export type { BreakpointMode, CssRenderOptions } from "../render/css";
 export type { InputDataLoader, PageInputProps, InputControlProps, InputControlModule } from "./inputs";
 export type { ImageAssetResolver, ImageAsset, ImageVariant } from "../render/images";
 export {FontResolutionException} from "../render/fonts";
