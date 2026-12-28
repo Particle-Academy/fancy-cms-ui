@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-27
+
 ### Changed
 
 - **May need a change in your app: the `react-fancy:Chart` island no longer hides
