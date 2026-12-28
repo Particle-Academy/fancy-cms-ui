@@ -294,7 +294,9 @@ const doc = { ...page, nodes: { ...page.nodes,
 - `leaderboard`: ranked rows; ties share a rank.
 
 Missing or malformed data renders an empty state. `dataRequests(doc)` lists
-every bound path a page reads, with the shape each prop expects.
+every bound path a page reads, with the shape each prop expects. That includes
+the bindings inside an `echart` option, whose `prop` is their place in it
+(`option.series.0.data`).
 
 **Your own islands** go in the same registry, each with a JSON Schema for its
 props, so an agent can discover and place them:

@@ -14,6 +14,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.18.1] - 2026-12-28
+
+### Fixed
+
+- **Bindings inside an `echart` option are listed.** `dataRequests()` and `dataQueries()` looked only
+  at each prop's own value, so data bound inside `option`, as the README says to
+  write it, was never requested and the chart stayed empty without an error.
+  They now list every `{ "$bind" }` the option holds, with its `$params` and
+  `$scope`. The binding's `prop` says where it is, for example
+  `option.series.0.data`, and `expects` is null there. **What to do:** nothing,
+  if your app fetches what is listed. If your code looks a request's `prop` up
+  among the node's props, allow for these longer places. ([fancy-cms#5](https://github.com/Particle-Academy/fancy-cms/issues/5))
+
 ## [0.18.0] - 2026-12-27
 
 ### Changed

@@ -41,6 +41,16 @@ describe("data queries", () => {
     expect(getPath({ "metrics#byStage": { columns: { stage: ["Won"] } } }, "metrics#byStage.columns.stage")).toEqual(["Won"]);
   });
 
+  it("lists the bindings inside an echart option, at any depth", () => {
+    const nested = JSON.parse(readFileSync(resolve(__dirname, "fixtures/echart-queries.json"), "utf8"));
+    const page: PageDoc = { ...doc, nodes: Object.fromEntries(nested.nodes.map((n: Node) => [n.id, n])) };
+    const inOption = dataRequests(page).filter((r) => r.prop.startsWith("option."));
+    expect(inOption).toEqual(nested.requests);
+    expect(dataQueries(page, { inputs: nested.inputs })).toEqual(nested.queries);
+    const theirs = resolve(__dirname, "../../fancy-cms/tests/fixtures/echart-queries.json");
+    if (existsSync(theirs)) expect(readFileSync(theirs, "utf8")).toBe(readFileSync(resolve(__dirname, "fixtures/echart-queries.json"), "utf8"));
+  });
+
   it("matches the PHP copy when the sibling is checked out", () => {
     const theirs = resolve(__dirname, "../../fancy-cms/tests/fixtures/data-queries.json");
     if (!existsSync(theirs)) return;

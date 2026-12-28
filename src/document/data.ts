@@ -21,7 +21,10 @@ import { inputValues, type InputValues } from "../render/inputs";
 
 export interface DataRequest {
   node: string;
-  /** The prop holding the binding, or `repeat.each` for a repeater's list. */
+  /**
+   * The prop holding the binding, or `repeat.each` for a repeater's list. For a
+   * binding inside an `echart` option, the place in it: `option.series.0.data`.
+   */
   prop: string;
   /** The dot path into the data context. */
   path: string;
@@ -99,6 +102,29 @@ function request(id: string, type: unknown, prop: string, binding: unknown, cata
   return { node: out.node, prop: out.prop, path: out.path, ...(out.source ? { source: out.source } : {}), ...(out.params ? { params: out.params } : {}), ...(out.scope ? { scope: out.scope } : {}), expects };
 }
 
+/**
+ * The bindings a prop holds, each with its place. A prop is bound as a whole,
+ * except an `echart` node's `option`: it takes a binding wherever data goes, and
+ * the renderer resolves it at any depth (`resolveDeep`). Nothing else is
+ * searched, because nothing else would be resolved.
+ */
+function* bindingsIn(type: unknown, prop: string, value: unknown): Generator<[string, unknown]> {
+  if (type !== "echart" || prop !== "option") {
+    yield [prop, value];
+    return;
+  }
+  // Reading order without recursion: an option has no depth limit until it is validated.
+  const stack: [string, unknown][] = [[prop, value]];
+  while (stack.length > 0) {
+    const [at, v] = stack.pop()!;
+    if (isBinding(v)) yield [at, v];
+    else if (typeof v === "object" && v !== null) {
+      const entries = Object.entries(v).map(([k, child]): [string, unknown] => [`${at}.${k}`, child]);
+      stack.push(...entries.reverse());
+    }
+  }
+}
+
 /** Every bound value a document reads, ordered by node id then prop. */
 export function dataRequests(doc: PageDoc, catalogue: IslandCatalogueJson = BUILTIN_ISLAND_CATALOGUE): DataRequest[] {
   if (!hasNodeMap(doc)) return [];
@@ -108,8 +134,10 @@ export function dataRequests(doc: PageDoc, catalogue: IslandCatalogueJson = BUIL
     if (typeof node !== "object" || node === null) continue;
     const props = typeof node.props === "object" && node.props !== null && !Array.isArray(node.props) ? node.props : {};
     for (const key of Object.keys(props)) {
-      const r = request(id, node.type, key, props[key], catalogue);
-      if (r) out.push(r);
+      for (const [at, value] of bindingsIn(node.type, key, props[key])) {
+        const r = request(id, node.type, at, value, catalogue);
+        if (r) out.push(r);
+      }
     }
     const repeat = node.repeat as { each?: unknown } | undefined;
     const r = request(id, node.type, "repeat.each", typeof repeat === "object" && repeat !== null ? repeat.each : undefined, catalogue);
@@ -194,18 +222,19 @@ export interface DataQueryOptions {
 export function dataQueries(doc: PageDoc, options: DataQueryOptions = {}): DataQuery[] {
   const values = inputValues(doc, options.inputs ?? {}, options.data);
   const requests = dataRequests(doc, options.catalogue ?? BUILTIN_ISLAND_CATALOGUE);
-  const queries: (DataQuery & { sig: string | null })[] = [];
-  const later: { key: string; binding: DataQuery["bindings"][number] }[] = [];
+  type Bound = DataQuery["bindings"][number] & { at: number };
+  const queries: (Omit<DataQuery, "bindings"> & { bindings: Bound[]; sig: string | null })[] = [];
+  const later: { key: string; binding: Bound }[] = [];
   const make = (key: string, params: DataQuery["params"], scope: DataQuery["scope"], inputs: Set<string>, sig: string | null) => {
     const hash = key.indexOf("#");
-    const q = { key, stream: hash < 0 ? key : key.slice(0, hash), alias: hash < 0 ? null : key.slice(hash + 1), params, scope, inputs: [...inputs].sort(), bindings: [], sig };
+    const q = { key, stream: hash < 0 ? key : key.slice(0, hash), alias: hash < 0 ? null : key.slice(hash + 1), params, scope, inputs: [...inputs].sort(), bindings: [] as Bound[], sig };
     queries.push(q);
     return q;
   };
-  for (const r of requests) {
+  for (const [at, r] of requests.entries()) {
     const key = r.path.split(".")[0]!;
     if (key === "" || repeatVars(doc, r.node, r.prop).has(key)) continue;
-    const binding = { node: r.node, prop: r.prop, path: r.path };
+    const binding = { node: r.node, prop: r.prop, path: r.path, at };
     if (r.params === undefined && r.scope === undefined) {
       later.push({ key, binding });
       continue;
@@ -222,10 +251,8 @@ export function dataQueries(doc: PageDoc, options: DataQueryOptions = {}): DataQ
     q.bindings.push(binding);
   }
   // Each query in the order the page first reads it, and its bindings in reading order.
-  const at = new Map(requests.map((r, i) => [`${r.node}\u0000${r.prop}`, i]));
-  const index = (b: DataQuery["bindings"][number]) => at.get(`${b.node}\u0000${b.prop}`)!;
-  for (const q of queries) q.bindings.sort((a, b) => index(a) - index(b));
+  for (const q of queries) q.bindings.sort((a, b) => a.at - b.at);
   return queries
-    .sort((a, b) => index(a.bindings[0]!) - index(b.bindings[0]!))
-    .map(({ sig: _sig, ...q }) => q);
+    .sort((a, b) => a.bindings[0]!.at - b.bindings[0]!.at)
+    .map(({ sig: _sig, ...q }) => ({ ...q, bindings: q.bindings.map(({ at: _at, ...b }) => b) }));
 }
