@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-27
+
 ### Added
 
 - **`ownsElement()`: a custom renderer can draw a node's own element.** Since
@@ -22,8 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `ownsElement()` gets no element around it. It receives `element`, with the
   `tag` and `props` the page would have used, including the checked `href`, and
   `hrefRefused` when an unsafe link was dropped. A development build warns once
-  per node type when the props do not reach exactly one element, or when the
-  drawn link is not the checked one. **What to do:** nothing breaks. If you
+  per node type when the props do not reach exactly one element, or when a
+  button or link draws another link than the checked one. **What to do:** nothing breaks. If you
   replace `button` or `link` with a component that renders its own link, wrap
   that renderer in `ownsElement()` and spread `element.props` onto it; `AGENTS.md`
   shows how. All other renderers work as before.
