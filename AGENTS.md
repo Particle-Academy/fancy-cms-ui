@@ -93,6 +93,54 @@ A `table` column takes `"format": "date"`:
 `formatDate(value, style, dateLocale(tag))` is exported for the same text
 elsewhere; it returns null for a value that is not a date.
 
+## Editing an element's content: the inspector's fields
+
+`Editor` and `EditablePage` build the inspector's fields from the same
+descriptions agents read: `heading`, `link`, `button`, `list`, `callout`, the
+built-in islands and every island in `islands`.
+
+```tsx
+<Editor
+  value={doc} onOp={submit}
+  islands={islands}                       // the registry the page renders with
+  inspectorFields={{
+    generated: ["heading", "button"],     // true (default), false, or element types
+    json: false,                          // hide only the JSON field
+    labels: { more: "Weitere Felder" },   // see INSPECTOR_FIELD_LABELS
+    describeField: ({ type, path }) =>
+      type === "button" && path === "href" ? { label: "Ziel" } : undefined,
+  }}
+/>
+```
+
+- **The settings are not a permission.** They choose what the panel shows. An
+  agent, another client or a crafted request can still send the change. A host
+  that must forbid an edit checks it where the change is saved.
+- **The control follows the schema:** text, `enum` to a select, number with its
+  limits, boolean to a switch, a list of objects or simple values to a list, an
+  object of simple values to a group. Anything else is a JSON field, applied
+  only when valid. `title` in a schema names the field, `description` is its
+  hint, and props that are required or in the `example` come first; the rest
+  fold under "More fields".
+- **Checked before it is applied:** `type`, `enum`, `const`, `anyOf`, `oneOf`,
+  `allOf`, `required`, `additionalProperties`, `items`, `prefixItems`,
+  `pattern`, the length, count and number limits, and `multipleOf`. Other
+  keywords (`not`, `if`, `format`) are not checked: check those on the server.
+- **Links:** a string under a link prop (`href`, `src`, `url`, `image` and the
+  other names in `URL_KEYS` of `./kit`) must pass the renderer's check, at any
+  depth, in your own islands too. A custom scheme there is refused.
+- **`$bind` values** are shown and kept. Replacing one is a separate action,
+  also inside a list item or JSON; a JSON edit that drops or changes one is
+  refused. The "Fixed value (was from data)" mark lasts while the editor is
+  open: the page format has no place for it.
+- **Every edit is one `set_node_props`** with the whole new value of one prop. A
+  list edit therefore sends the whole list.
+- **A prop cannot be taken away again.** No operation removes a prop, so a
+  number or choice that has been set can be changed but not cleared, except by
+  undo. Inside a list item it can be cleared.
+- **Handles:** `data-cms-field="<prop>"`, `columns[0].label` inside lists, and
+  `props.color` where a style field already has the name.
+
 ## A page in a panel: `breakpoints="container"`
 
 A page's `md` (768 px) and `lg` (1024 px) styles follow the window by default. In

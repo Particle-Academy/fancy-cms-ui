@@ -14,6 +14,59 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **May need a change in your app: people can now edit an element's own content
+  in the inspector.** Headings, links, buttons, lists, callouts, charts, KPI
+  tiles, tables, leaderboards, page inputs and every island you register get
+  fields built from their descriptions, in `Editor` and in `EditablePage`. Until
+  now most of these could only be changed by an agent or in code. **What to do:**
+  nothing if that is welcome. To keep the inspector as it was, pass
+  `inspectorFields={{ generated: false }}`; to allow it for some elements, pass a
+  list of types, `inspectorFields={{ generated: ["heading", "button"] }}`; to
+  hide only the JSON field, `inspectorFields={{ json: false }}`. **These settings
+  are not a permission.** If someone must not change something, refuse the change
+  where your app saves it.
+- **The fields keep the description's rules.** A value the description does not
+  allow is not applied, and the field says why. A link goes through the
+  renderer's own check. Content that already breaks a rule stays as it is until
+  someone edits it. Each edit is a `set_node_props`, so undo, conflicts and
+  presence work as before. Nothing to do.
+- **Values from data are kept.** A `$bind` shows as "From data: path" and only
+  "Replace with a fixed value" changes it, in lists and in the JSON field too.
+  Undo restores the whole binding. The panel marks a value replaced this way for
+  as long as the editor is open; the page itself does not record it.
+- **Lists can be edited by keyboard**: add, remove, and move with the arrow
+  buttons or Alt with the up and down arrow keys. When someone else changes the
+  list meanwhile, an edit stays with its own item, or the editor asks.
+- **Unfinished text is kept.** JSON or a value that cannot be applied yet stays
+  when the selection moves or another change arrives, and the panel says where
+  it is.
+- `islands` on `Editor`, `Canvas` and `EditablePage`: pass the registry your page
+  renders with, so your islands are drawn while editing and get fields. **What to
+  do:** pass it if you register islands; without it they keep the placeholder.
+- `inspectorFields.labels` and `inspectorFields.describeField` translate every
+  word of the new fields. English is the default, and `INSPECTOR_FIELD_LABELS`
+  lists them all.
+
+### Changed
+
+- **`EditablePage` shows the new fields for a described element instead of its
+  plain property list.** A bound value there is now replaced through its own
+  action, and a path is no longer edited in place: replace the value, then
+  connect it again. Other elements keep the list they had.
+
+### Fixed
+
+- `EditablePage` no longer writes over a heading, text or rich text that comes
+  from data: selecting one and leaving it saved the text on screen in place of
+  the binding. Such text is not editable on the page now; the panel shows its
+  data path, and "Unbind" makes it plain text again.
+- Editing a path in the `EditablePage` property list no longer drops the
+  binding's `$params`, `$scope` and `$source`.
+- Typing in the `EditablePage` panel while a heading, text or rich text is
+  selected no longer loses the focus after each key.
+
 ## [0.18.1] - 2026-12-28
 
 ### Fixed

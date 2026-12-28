@@ -7,6 +7,12 @@ export interface DraftField {
   read: (doc: PageDoc) => string | undefined;
   op: (raw: string) => PageOp;
   canonical: (raw: string) => string;
+  /**
+   * The draft carried over onto a value someone else changed: `base` is what it
+   * started from. Null when the two edits collide. Without it every such change
+   * is a conflict.
+   */
+  rebase?: (raw: string, base: string, doc: PageDoc) => string | null;
 }
 
 interface Draft {
@@ -42,6 +48,8 @@ export class InspectorDrafts {
       key: draft.field.key, label: draft.field.label, message: draft.conflict!, missing: draft.field.read(this.doc) === undefined,
     }));
   }
+  /** The draft text under `key`, when there is one. */
+  pending(key: string): string | undefined { return this.drafts.get(key)?.raw; }
   value(key: string, accepted: string): string { return this.drafts.get(key)?.raw ?? accepted; }
 
   configure(doc: PageDoc, disabled: boolean, emit: (op: PageOp) => boolean): void {
@@ -56,6 +64,14 @@ export class InspectorDrafts {
         if (!draft.dirty && !draft.focused) this.drafts.delete(key);
         changed = true;
       } else if (accepted !== draft.base) {
+        const carried = accepted === undefined || draft.base === undefined || draft.conflict !== null ? null : draft.field.rebase?.(draft.raw, draft.base, doc) ?? null;
+        if (carried !== null) draft.raw = carried;
+        if (carried !== null && this.flight?.draft !== draft) {
+          draft.base = accepted; draft.dirty = draft.field.canonical(carried) !== accepted;
+          if (!draft.dirty && !draft.focused) this.drafts.delete(key);
+          changed = true;
+          continue;
+        }
         this.conflict(draft, accepted === undefined ? "The edited element was removed. Your draft is retained." : "The server changed this field. Your draft is retained.");
         draft.base = accepted; changed = true;
       } else if (settled && this.flight?.draft === draft) {

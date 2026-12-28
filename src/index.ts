@@ -71,6 +71,8 @@ export { Editor, type EditorProps } from "./editor/Editor";
 export { Canvas, type CanvasProps } from "./editor/Canvas";
 export { LayersPanel, type LayersPanelProps } from "./editor/LayersPanel";
 export { Inspector, type InspectorProps } from "./editor/Inspector";
+export { INSPECTOR_FIELD_LABELS, type InspectorFieldLabels, type InspectorFieldsOptions, type InspectorFieldText } from "./editor/fields/labels";
+export type { ElementDescription } from "./editor/fields/descriptions";
 export { useEditor, type EditorApi } from "./editor/useEditor";
 export { editorReduce, initEditor, type EditorAction, type EditorState } from "./editor/state";
 // Element insertion — exported so a host can build its own palette instead of

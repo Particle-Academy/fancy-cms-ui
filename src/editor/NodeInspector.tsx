@@ -1,7 +1,12 @@
-import { type CSSProperties, type ReactElement, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import { isBinding, type Binding, type LayoutMode, type Length, type Node, type StyleProps } from "../document/types";
 import type { NodeTransform } from "./EditablePage";
 import { IconFields } from "./IconFields";
+import { HeldElsewhere, PropFields } from "./fields/PropFields";
+import { descriptionOf, type ElementDescription } from "./fields/descriptions";
+import { fieldsEnabled, type InspectorFieldsOptions } from "./fields/labels";
+import { FieldSession } from "./fields/session";
+import type { Value } from "./fields/values";
 
 export interface NodeInspectorProps {
   node: Node;
@@ -19,6 +24,12 @@ export interface NodeInspectorProps {
   onTransform: (t: NodeTransform) => void;
   onRemove: () => void;
   onClose: () => void;
+  /** The islands the page renders with: their descriptions become fields too. */
+  islands?: { [type: string]: ElementDescription };
+  /** The fields built from element descriptions: turn them off, limit them, translate them. */
+  fields?: InspectorFieldsOptions;
+  /** Keeps unfinished edits while this panel is closed. Default: they last as long as the panel. */
+  session?: FieldSession;
 }
 
 const CONTAINER_TYPES = new Set(["section", "frame", "stack", "grid", "shape", "card", "device"]);
@@ -41,14 +52,23 @@ export function NodeInspector({
   onTransform,
   onRemove,
   onClose,
+  islands,
+  fields,
+  session: kept,
 }: NodeInspectorProps): ReactElement {
+  const [own] = useState(() => new FieldSession());
+  const session = kept ?? own;
+  const description = fieldsEnabled(fields, node.type) ? descriptionOf(node.type, islands) : undefined;
   const base = node.style.base ?? {};
   const setT = (patch: Partial<NodeTransform>) => onTransform({ ...transform, ...patch });
 
   // Props rendered with a bespoke control; everything else falls through to the
   // generic key/value editor so any addon's props get controls for free.
-  const handled = new Set(["content", "label", "html"]);
+  // Bound text cannot be typed on the page, so its binding is listed here.
+  const handled = new Set(["content", "label", "html"].filter((k) => !isBinding(node.props[k])));
   if (node.type === "icon") for (const key of ["name", "decorative"]) handled.add(key);
+  // Described props have a field of their own.
+  for (const key of Object.keys((description?.props.properties ?? {}) as object)) handled.add(key);
   const extraKeys = Object.keys(node.props).filter(
     (k) => !handled.has(k) && (["string", "number", "boolean"].includes(typeof node.props[k]) || isBinding(node.props[k])),
   );
@@ -69,13 +89,21 @@ export function NodeInspector({
 
       <div style={body}>
         {node.type === "icon" ? <IconFields props={node.props} onChange={onProps} /> : null}
-        {"content" in node.props || node.type === "richtext" ? (
+        <HeldElsewhere session={session} nodeId={node.id} options={fields} />
+        {description ? (
+          <PropFields
+            key={node.id} node={node} description={description} options={fields} session={session} canUndo allowBind
+            read={(name) => (Object.prototype.hasOwnProperty.call(node.props, name) ? node.props[name] as Value : undefined)}
+            commit={(name, value) => onProps({ [name]: value })}
+          />
+        ) : null}
+        {!description && ("content" in node.props || node.type === "richtext") && !isBinding(node.type === "richtext" ? node.props.html : node.props.content) ? (
           <p style={{ fontSize: 11, color: "var(--fcms-muted, var(--fancy-text-muted-dark,#94a3b8))", margin: "0 0 12px", lineHeight: 1.45, paddingBottom: 12, borderBottom: "1px solid var(--fcms-border, var(--fancy-border-dark,#1e293b))" }}>
             ✎ Edit the text <strong>directly on the page</strong> — click in and type. This panel is for layout, style, and bindings.
           </p>
         ) : null}
 
-        {"label" in node.props && node.type !== "icon" ? (
+        {!description && "label" in node.props && !isBinding(node.props.label) && node.type !== "icon" ? (
           <Group label="Label">
             <input style={input} value={String(node.props.label ?? "")} onChange={(e) => onProps({ label: e.target.value })} />
           </Group>
@@ -212,7 +240,7 @@ function PropField({ name, value, onChange }: { name: string; value: unknown; on
         <span style={{ ...fieldLabel, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           {name} {link}
         </span>
-        <input style={{ ...input, borderColor: "var(--fcms-accent, var(--fancy-p-accent-600,#7c3aed))" }} placeholder="data path · e.g. item.name" value={(value as Binding).$bind} onChange={(e) => onChange({ $bind: e.target.value } satisfies Binding)} />
+        <input style={{ ...input, borderColor: "var(--fcms-accent, var(--fancy-p-accent-600,#7c3aed))" }} placeholder="data path · e.g. item.name" value={(value as Binding).$bind} onChange={(e) => onChange({ ...(value as Binding), $bind: e.target.value } satisfies Binding)} />
       </label>
     );
   }

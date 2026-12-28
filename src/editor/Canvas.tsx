@@ -13,6 +13,7 @@ import type { ImageAssetResolver } from "../render/images";
 import type { CssRenderOptions } from "../render/css";
 import type { PageOp } from "../document/ops";
 import type { DataContext, ElementRegistry } from "../react/registry";
+import type { IslandRegistry } from "../react/islands";
 import { CmsPage } from "../react/CmsPage";
 
 export interface CanvasProps extends CssRenderOptions {
@@ -26,6 +27,8 @@ export interface CanvasProps extends CssRenderOptions {
   data?: DataContext;
   icons?: IconSet;
   imageResolver?: ImageAssetResolver;
+  /** Island registry, so the canvas draws the host's islands. Default: the built-ins. */
+  islands?: IslandRegistry;
 }
 
 interface Box {
@@ -40,7 +43,7 @@ interface Box {
  * select; drag the box to move (px constraints). Phase 1 cut: free-parent
  * move + resize handles, stack/grid reordering, and snapping come next.
  */
-export function Canvas({ doc, selection, onSelect, apply, registry, data, icons, imageResolver, fontResolver, fontDisplay, breakpoints }: CanvasProps): ReactElement {
+export function Canvas({ doc, selection, onSelect, apply, registry, data, icons, imageResolver, islands, fontResolver, fontDisplay, breakpoints }: CanvasProps): ReactElement {
   const ref = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState<Box | null>(null);
   const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
@@ -121,7 +124,7 @@ export function Canvas({ doc, selection, onSelect, apply, registry, data, icons,
 
   return (
     <div ref={ref} onClick={handleClick} style={surface}>
-      <CmsPage doc={doc} registry={registry} data={data} icons={icons} imageResolver={imageResolver} fontResolver={fontResolver} fontDisplay={fontDisplay} breakpoints={breakpoints} />
+      <CmsPage doc={doc} registry={registry} data={data} icons={icons} imageResolver={imageResolver} islands={islands} fontResolver={fontResolver} fontDisplay={fontDisplay} breakpoints={breakpoints} />
       <div
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}

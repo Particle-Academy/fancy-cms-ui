@@ -130,6 +130,7 @@ describe("the node inspector", () => {
         const { host, unmount } = mount(
           <NodeInspector
             node={doc.nodes[id]!}
+            fields={{ generated: false }}
             transform={{}}
             measured={{ w: 10, h: 10 }}
             onProps={noop}
@@ -182,7 +183,7 @@ function literals(source: string): string[] {
 }
 
 describe("no colour literal in the editor's interface", () => {
-  const files = readdirSync("src/editor").map((name) => ({ name, source: readFileSync(`src/editor/${name}`, "utf8") }));
+  const files = readdirSync("src/editor", { recursive: true, encoding: "utf8" }).filter((name) => /[.]tsx?$/.test(name)).map((name) => ({ name, source: readFileSync(`src/editor/${name}`, "utf8") }));
 
   it("sees a literal, and accepts one inside a token", () => {
     expect(literals('a = "#64748b"')).toEqual(["#64748b"]);

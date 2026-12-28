@@ -8,7 +8,7 @@
  */
 type Schema = Record<string, unknown>;
 
-const KNOWN = new Set(["type", "enum", "const", "anyOf", "properties", "required", "additionalProperties", "items", "prefixItems", "minItems", "maxItems", "minimum", "maximum", "pattern", "$ref", "description", "default"]);
+const KNOWN = new Set(["type", "enum", "const", "anyOf", "properties", "required", "additionalProperties", "items", "prefixItems", "minItems", "maxItems", "minimum", "maximum", "pattern", "$ref", "title", "description", "default"]);
 
 function typeOf(v: unknown): string {
   if (v === null) return "null";

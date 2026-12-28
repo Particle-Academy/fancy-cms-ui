@@ -12,7 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import { ContextMenu } from "@particle-academy/react-fancy";
-import type { Json, LayoutMode, NodeId, PageDoc, StyleProps } from "../document/types";
+import { isBinding, type Json, type LayoutMode, type NodeId, type PageDoc, type StyleProps } from "../document/types";
 import type { PageOp } from "../document/ops";
 import type { ImageAssetResolver } from "../render/images";
 import type { CssRenderOptions } from "../render/css";
@@ -21,6 +21,9 @@ import { fractionalKey as keyBetween } from "@particle-academy/fancy-doc-commons
 import { ADD_DEFAULTS, ADD_MENU, CONTAINER_TYPES, buildInsertOp, type AddKind } from "./insert";
 import { CmsPage } from "../react/CmsPage";
 import { defaultRegistry, type DataContext, type ElementRegistry } from "../react/registry";
+import type { IslandRegistry } from "../react/islands";
+import type { InspectorFieldsOptions } from "./fields/labels";
+import { FieldSession } from "./fields/session";
 import { NodeInspector } from "./NodeInspector";
 import { duplicateOps, pasteOps, reorderOps, snapshotSubtree, wrapInBoxOps, type NodeMap, type ReorderDir } from "./editorOps";
 import { useEditor } from "./useEditor";
@@ -43,6 +46,10 @@ export interface EditablePageProps extends CssRenderOptions {
   doc: PageDoc;
   registry?: ElementRegistry;
   imageResolver?: ImageAssetResolver;
+  /** The islands the page renders with; the inspector builds fields from their descriptions. Default: the built-ins. */
+  islands?: IslandRegistry;
+  /** The inspector's fields built from descriptions, as on {@link EditorProps.inspectorFields}. Not a permission. */
+  inspectorFields?: InspectorFieldsOptions;
   /** Data context for `{ $bind }` props + repeaters (server props, etc.). */
   data?: DataContext;
   /** Slot for the fancy-motion timeline dock (rendered at the bottom in EditMode). */
@@ -89,6 +96,8 @@ export function EditablePage({
   data,
   icons,
   imageResolver,
+  islands,
+  inspectorFields,
   fontResolver,
   fontDisplay,
   breakpoints,
@@ -103,6 +112,7 @@ export function EditablePage({
   const ed = useEditor(doc);
   const [editing, setEditing] = useState(false);
   const [revealed, setRevealed] = useState(false);
+  const [fieldSession] = useState(() => new FieldSession());
   const pageRef = useRef<HTMLDivElement>(null);
   const spacerRef = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState<Box | null>(null);
@@ -189,9 +199,13 @@ export function EditablePage({
   // Inline, on-page contentEditable for text content — text/heading (plain) and
   // richtext (HTML). All content is edited directly on the page, never in a
   // sidebar field. richtext edits the inner HTML container so formatting survives.
+  // Text that comes from data is not editable in place: leaving the element would
+  // write the text on screen over its binding.
+  const textBound = isBinding(selNode?.type === "richtext" ? selNode.props.html : selNode?.props.content);
+  const applyRef = useLatestRef(ed.apply);
   useEffect(() => {
     const t = selNode?.type;
-    const editable = t === "text" || t === "heading" || t === "richtext";
+    const editable = (t === "text" || t === "heading" || t === "richtext") && !textBound;
     if (!editing || !selection || !pageRef.current || !editable) return;
     const wrapper = pageRef.current.querySelector<HTMLElement>(`[data-cms="${cssEscape(selection)}"]`);
     if (!wrapper) return;
@@ -200,13 +214,14 @@ export function EditablePage({
     el.setAttribute("contenteditable", "true");
     el.style.outline = "none";
     el.focus();
-    const commit = () => ed.apply({ t: "set_node_props", id: selection, patch: isRich ? { html: el.innerHTML } : { content: el.innerText } });
+    const commit = () => applyRef.current({ t: "set_node_props", id: selection, patch: isRich ? { html: el.innerHTML } : { content: el.innerText } });
     el.addEventListener("blur", commit);
     return () => {
       el.removeEventListener("blur", commit);
       el.removeAttribute("contenteditable");
     };
-  }, [editing, selection, selNode?.type, ed]);
+    // Not on every edit: re-running would pull the focus out of the inspector.
+  }, [editing, selection, selNode?.type, textBound, applyRef]);
 
   const onClickCapture = (e: ReactMouseEvent<HTMLDivElement>) => {
     if (!editing) return;
@@ -426,7 +441,7 @@ export function EditablePage({
       onDragLeave={editing ? () => setDropHint(null) : undefined}
       onDrop={editing ? onPageDrop : undefined}
     >
-      <CmsPage doc={ed.state.doc} registry={registry} data={data} icons={icons} imageResolver={imageResolver} fontResolver={fontResolver} fontDisplay={fontDisplay} breakpoints={breakpoints} />
+      <CmsPage doc={ed.state.doc} registry={registry} data={data} icons={icons} imageResolver={imageResolver} islands={islands} fontResolver={fontResolver} fontDisplay={fontDisplay} breakpoints={breakpoints} />
     </div>
   );
   const pageShell = pinned ? (
@@ -492,6 +507,9 @@ export function EditablePage({
           onTransform={(t) => selection && onNodeTransform?.(selection, t)}
           onRemove={removeSelected}
           onClose={() => ed.select(null)}
+          islands={islands}
+          fields={inspectorFields}
+          session={fieldSession}
         />
       ) : null}
 

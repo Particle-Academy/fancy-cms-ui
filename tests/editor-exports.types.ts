@@ -20,6 +20,10 @@ import type {
   EditorAction,
   EditorProps,
   EditorState,
+  ElementDescription,
+  InspectorFieldLabels,
+  InspectorFieldsOptions,
+  InspectorFieldText,
   InspectorProps,
   LayersPanelProps,
   NodeInspectorProps,
@@ -35,6 +39,10 @@ type Exports = {
   editorAction: EditorAction;
   editor: EditorProps;
   editorState: EditorState;
+  elementDescription: ElementDescription;
+  inspectorFieldLabels: InspectorFieldLabels;
+  inspectorFields: InspectorFieldsOptions;
+  inspectorFieldText: InspectorFieldText;
   inspector: InspectorProps;
   layers: LayersPanelProps;
   nodeInspector: NodeInspectorProps;

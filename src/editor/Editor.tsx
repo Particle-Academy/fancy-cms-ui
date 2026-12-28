@@ -6,6 +6,8 @@ import type { CssRenderOptions } from "../render/css";
 import type { PageOp } from "../document/ops";
 import { reduce } from "../document/reduce";
 import type { DataContext, ElementRegistry } from "../react/registry";
+import type { IslandRegistry } from "../react/islands";
+import type { InspectorFieldsOptions } from "./fields/labels";
 import { useEditor, type EditorApi } from "./useEditor";
 import { useLatestRef } from "./useLatestRef";
 import { Canvas } from "./Canvas";
@@ -39,6 +41,19 @@ export interface EditorProps extends CssRenderOptions {
   /** Pass the same preloaded glyph map as the published renderer. */
   icons?: IconSet;
   imageResolver?: ImageAssetResolver;
+  /**
+   * The islands the page renders with (`registerIslands`). The canvas draws
+   * them, and the inspector builds fields from their descriptions. Default: the
+   * built-ins.
+   */
+  islands?: IslandRegistry;
+  /**
+   * The inspector's fields for an element's own props, built from its
+   * description: `{ generated: false }` turns them off, a list of types limits
+   * them, `json: false` hides only the JSON field. This is what the panel
+   * shows, not a permission: forbid an edit where the change is saved.
+   */
+  inspectorFields?: InspectorFieldsOptions;
 }
 
 /**
@@ -56,7 +71,7 @@ export interface EditorProps extends CssRenderOptions {
  * plan; it is recorded here because it is the kind of note that gets acted on
  * long after it stopped being true.
  */
-export function Editor({ value, defaultValue, onChange, onOp, disabled = false, registry, data, icons, imageResolver, fontResolver, fontDisplay, breakpoints }: EditorProps): ReactElement {
+export function Editor({ value, defaultValue, onChange, onOp, disabled = false, registry, data, icons, imageResolver, islands, inspectorFields, fontResolver, fontDisplay, breakpoints }: EditorProps): ReactElement {
   // Render an empty page rather than throwing on a missing document. Reading
   // `.sections` off undefined crashed the entire editor, which is a hostile way
   // to tell a host "you haven't passed a doc yet" (#3).
@@ -134,7 +149,7 @@ export function Editor({ value, defaultValue, onChange, onOp, disabled = false, 
           />
         </div>
       </fieldset>
-      <Canvas doc={ed.state.doc} selection={ed.state.selection} onSelect={ed.select} apply={ed.apply} registry={registry} data={data} icons={icons} imageResolver={imageResolver} fontResolver={fontResolver} fontDisplay={fontDisplay} breakpoints={breakpoints} />
+      <Canvas doc={ed.state.doc} selection={ed.state.selection} onSelect={ed.select} apply={ed.apply} registry={registry} data={data} icons={icons} imageResolver={imageResolver} islands={islands} fontResolver={fontResolver} fontDisplay={fontDisplay} breakpoints={breakpoints} />
       <div style={{ borderLeft: "1px solid var(--fcms-border)", minHeight: 0, overflow: "auto" }}>
         {controlled && drafts.conflicts.map((conflict) => (
           <div key={conflict.key} role="alert" data-cms-draft-conflict={conflict.key} style={{ padding: 12, fontFamily: "system-ui,sans-serif", fontSize: 13 }}>
@@ -145,7 +160,7 @@ export function Editor({ value, defaultValue, onChange, onOp, disabled = false, 
           </div>
         ))}
         <fieldset disabled={!controlled && disabled} aria-label="Page property controls" style={{ border: 0, padding: 0, margin: 0, minWidth: 0, height: "100%" }}>
-          <Inspector doc={ed.state.doc} selection={ed.state.selection} apply={ed.apply} drafts={controlled ? drafts : undefined} />
+          <Inspector doc={ed.state.doc} selection={ed.state.selection} apply={ed.apply} drafts={controlled ? drafts : undefined} islands={islands} fields={inspectorFields} canUndo={!controlled} />
         </fieldset>
       </div>
     </div>

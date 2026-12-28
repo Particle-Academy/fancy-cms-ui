@@ -229,6 +229,25 @@ history and reports document changes through `onChange`. Choose one ownership
 mode for an editor's lifetime. In uncontrolled mode, `disabled` blocks property
 edits as well.
 
+### Editing an element's content
+
+The inspector builds its fields from element descriptions: the native ones and
+those of every island you pass as `islands`. Text, choices, numbers, switches and
+lists get a control; the rest is JSON. Values that come from data (`$bind`) are
+shown and kept unless a person replaces them on purpose.
+
+```tsx
+<Editor defaultValue={doc} onChange={setDoc} islands={islands} />
+<Editor defaultValue={doc} onChange={setDoc} inspectorFields={{ generated: false }} />            // off
+<Editor defaultValue={doc} onChange={setDoc} inspectorFields={{ generated: ["heading", "button"] }} /> // some types
+<Editor defaultValue={doc} onChange={setDoc} inspectorFields={{ json: false }} />                 // no JSON field
+```
+
+`EditablePage` takes the same two props. **Turning fields off is not a
+permission**: it changes what the panel shows. An app that must forbid an edit
+checks it where the change is saved. `inspectorFields.labels` and
+`describeField` translate the fields. Details are in `AGENTS.md`.
+
 ### Styling
 
 There is **no stylesheet to import**. Authored page styles are compiled by the

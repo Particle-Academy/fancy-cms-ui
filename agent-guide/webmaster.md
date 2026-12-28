@@ -48,13 +48,17 @@ The editor in one line:
 
 Know this before you rely on the UI alone to make a page review-ready.
 
-- **The `Editor` inspector** edits text-node content, the image source (the
+- **Both inspectors** have fields for the content of headings, links, buttons,
+  lists, callouts, the built-in islands and the host's own (pass `islands`),
+  heading level, `href`, variant and anchor included. A host can turn these off
+  or limit them with `inspectorFields`.
+- **The `Editor` inspector** also edits text-node content, the image source (the
   `asset` handle, or `src` when the node has no `asset`), icon fields,
   background, text colour, font size, padding and opacity. It has **no field**
-  for alt text, heading level, `href` or button label.
-- **The `EditablePage` inspector** edits content, label, and any string, number
-  or boolean prop the node **already has** (so `alt`, `href`, `variant` and
-  `level` appear only when present), plus text and box styles.
+  for alt text.
+- **The `EditablePage` inspector** also edits any other string, number or
+  boolean prop the node **already has** (so an image's `alt` appears only when
+  present), plus text and box styles.
 - **Both write styles to the `base` breakpoint only.** Responsive fixes (`md`,
   `lg`) and missing props go through ops:
 
@@ -368,7 +372,7 @@ passing.
   `pre` inside a `code` node, and a node `fontSize` does not reach it.
   Workaround: a host rule such as `[data-cms] > pre { font-size: 14px; }`.
 - **The built-in inspectors write `base` styles only** and the `Editor`
-  inspector has no alt, level, `href` or label fields. Use ops (section 2).
+  inspector has no alt field. Use ops (section 2).
 - **No `nonce` prop on the injected `<style>`.** Use `includeStyles={false}`
   (section 5).
 - **`CmsRegion` emits the whole document's CSS** and has no `data` prop, so

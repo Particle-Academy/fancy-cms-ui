@@ -149,7 +149,7 @@ describe("theming", () => {
     const editor = read("Editor.tsx");
 
     const referenced = new Set<string>();
-    for (const file of ["Editor.tsx", "EditablePage.tsx", "NodeInspector.tsx", "Inspector.tsx", "Canvas.tsx", "LayersPanel.tsx"]) {
+    for (const file of ["Editor.tsx", "EditablePage.tsx", "NodeInspector.tsx", "Inspector.tsx", "Canvas.tsx", "LayersPanel.tsx", "IconFields.tsx", "fields/PropFields.tsx"]) {
       for (const m of read(file).matchAll(/var\((--fcms-[a-z-]+)/g)) referenced.add(m[1]!);
     }
 
