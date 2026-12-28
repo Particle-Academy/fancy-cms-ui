@@ -86,7 +86,9 @@ const registry = {
   `props.href` is absent and `element.hrefRefused` is true.
 - `element.props` must reach exactly one element, because the page's CSS targets
   its `data-cms`. A development build warns once per node type when it does not,
-  or when the drawn link is not the checked one.
+  and for `button` and `link` when the element draws another link than the
+  checked one, or any link after a refusal. It does not notice a missing link.
+- `ownsElement()` works in `registry` only, not as an island's `fallback`.
 - `repeater` nodes are always drawn by the page.
 
 ## Page-style variables

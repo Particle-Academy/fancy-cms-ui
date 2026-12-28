@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { act, type ReactElement } from "react";
+import { act, lazy, StrictMode, Suspense, useId, type ReactElement } from "react";
+import { createPortal } from "react-dom";
 import { createRoot, hydrateRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -30,6 +31,7 @@ let warn: ReturnType<typeof vi.spyOn>;
 let error: ReturnType<typeof vi.spyOn>;
 
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   container = document.body.appendChild(document.createElement("div"));
   warn = vi.spyOn(console, "warn").mockImplementation(() => {});
   error = vi.spyOn(console, "error").mockImplementation(() => {});
@@ -40,11 +42,13 @@ afterEach(() => {
   container.remove();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
+  vi.useRealTimers();
 });
 const mount = (ui: ReactElement) => act(() => {
   root = createRoot(container);
   root.render(ui);
 });
+const later = () => act(() => { vi.advanceTimersByTime(5000); });
 const warnings = () => warn.mock.calls.map((call: unknown[]) => String(call[0]));
 
 describe("ownsElement", () => {
@@ -128,6 +132,8 @@ describe("the development check on an owned renderer", () => {
   it("warns once when no element carries the handle", () => {
     const registry = { ...defaultRegistry, "own-none": ownsElement(() => <i>lost</i>) };
     mount(page(doc(node("x", "own-none", {}), node("y", "own-none", {})), registry));
+    expect(warnings()).toEqual([]);
+    later();
     expect(warnings()).toHaveLength(1);
     expect(warnings()[0]).toMatch(/"own-none" has no element/);
     expect(container.innerHTML).toBe("<i>lost</i><i>lost</i>");
@@ -153,10 +159,74 @@ describe("the development check on an owned renderer", () => {
       mount(page(doc(node("x", "button", props)), { ...defaultRegistry, button: ownsElement(render) }));
     };
     button(link("/app/x"), { href: "/x" });
+    button(link("/x/"), { href: "/x" });
+    button(link("/app/x?a=1#b"), { href: "/x?a=1#b" });
+    button(link("mailto:a@example.com"), { href: "mailto:a@example.com" });
     expect(warnings()).toEqual([]);
-    button(link("/other"), { href: "/x" });
+    button(link("https://other.example/x"), { href: "/x" });
     expect(warnings()).toHaveLength(1);
     expect(warnings()[0]).toMatch(/"button" draws a different link/);
+  });
+
+  it("leaves the link of any other node type alone", () => {
+    custom("own-cta", ({ element }) => <a {...element.props} href="/somewhere">x</a>);
+    expect(warnings()).toEqual([]);
+  });
+
+  it("waits for lazy content, and follows a portal", async () => {
+    let load: (module: { default: (props: object) => ReactElement }) => void = () => {};
+    const Late = lazy(() => new Promise<{ default: (props: object) => ReactElement }>((resolve) => { load = resolve; }));
+    custom("own-lazy", ({ element }) => <Suspense fallback={<i>...</i>}><Late {...element.props} /></Suspense>);
+    await act(async () => { load({ default: (props) => <b {...props}>here</b> }); });
+    later();
+    expect(container.textContent).toBe("here");
+    expect(container.querySelectorAll("template")).toHaveLength(0);
+    expect(warnings()).toEqual([]);
+
+    act(() => root?.unmount());
+    custom("own-portal", ({ element }) => createPortal(<b {...element.props} />, document.body));
+    later();
+    expect(warnings()).toEqual([]);
+  });
+
+  it("works in another document and in StrictMode", () => {
+    const frame = document.body.appendChild(document.createElement("iframe"));
+    const host = frame.contentDocument!.body;
+    const registry = { ...defaultRegistry, "own-frame": ownsElement(({ element }) => <b {...element.props} />) };
+    act(() => {
+      root = createRoot(host);
+      root.render(<StrictMode>{page(doc(node("x", "own-frame", {})), registry)}</StrictMode>);
+    });
+    later();
+    expect(host.innerHTML).toBe('<b data-cms="x"></b>');
+    expect(warnings()).toEqual([]);
+    act(() => root?.unmount());
+    root = undefined;
+    frame.remove();
+  });
+
+  it("warns when a refused link is drawn deeper down", async () => {
+    // "button" was already warned about above, so use a fresh copy of the module.
+    vi.resetModules();
+    const fresh = await import("../src/react/CmsPage");
+    const registry = { ...defaultRegistry, button: ownsElement(({ element, node: n }) => <span {...element.props}><a href={String(n.props.href)}>x</a></span>) };
+    mount(<fresh.CmsPage doc={doc(node("x", "button", { label: "x", href: "data:text/html,x" }))} registry={registry} includeStyles={false} />);
+    expect(warnings()).toHaveLength(1);
+    expect(warnings()[0]).toMatch(/"button" draws a link the page did not give it/);
+  });
+
+  it("gives the same useId on a server without NODE_ENV and in a production browser", () => {
+    const WithId = () => <b id={useId()} />;
+    const registry = { ...defaultRegistry, "own-id": ownsElement(({ element }) => <div {...element.props}><WithId /></div>) };
+    const ui = page(doc(node("x", "own-id", {})), registry);
+    vi.stubEnv("NODE_ENV", "");
+    const unset = renderToString(ui);
+    vi.stubEnv("NODE_ENV", "production");
+    expect(renderToString(ui)).toBe(unset);
+  });
+
+  it("says where an owned renderer cannot be used", () => {
+    expect(() => own({} as never)).toThrow(/only in the element registry/);
   });
 
   it("warns when a renderer draws a link after the page refused it", () => {

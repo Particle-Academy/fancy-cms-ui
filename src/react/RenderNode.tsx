@@ -104,6 +104,7 @@ function ValidatedNode({ doc, id, registry = defaultRegistry, data, icons, image
     ...(node.className === undefined ? {} : { className: node.className }),
     ...(anchor ? { id: anchor } : {}),
     ...attrs,
+    ...(attrs?.tabIndex === undefined ? {} : { tabIndex: Number(attrs.tabIndex) }),
     ...(wrap ? { "data-cms-wrap": wrap } : {}),
     ...(decorativeSafe && ["frame", "shape"].includes(node.type) && node.props.decorative === true ? { "aria-hidden": "true" } : {}),
   };
