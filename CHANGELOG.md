@@ -14,6 +14,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **May need a change in your app: the `react-fancy:Chart` island no longer hides
+  points without a number.** A bar, slice or sparkline value of `null` was left
+  out, label included. It now reaches the chart, and **react-fancy 6.36.0 or
+  later** draws it as a gap with its label in place. **What to do:** if you place
+  this island, update react-fancy to 6.36.0 in the same step. An older version
+  draws `null` as 0.
+- **The island's schema accepts `null` for a missing value** in `data`, `series`
+  and `values`, so an editor or an agent can say "no figure" instead of 0. Update
+  `particle-academy/fancy-cms` to its matching release, 0.12.0, which validates
+  the same schema.
+
+### Added
+
+- `valueLabels` on the `react-fancy:Chart` island changes or translates the words
+  for a missing value (`missing`, `noValue`, `incomplete`). Nothing to do.
+
 ## [0.17.0] - 2026-12-27
 
 ### Added
