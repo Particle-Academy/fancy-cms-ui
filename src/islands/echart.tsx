@@ -5,10 +5,11 @@
  * the viewport. It receives an option that has already been resolved and
  * validated (react/echart.tsx), and only fills in the theme.
  */
-import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
+import { useEffect, useMemo, useRef, type ReactElement } from "react";
 import { EChart, registerAll } from "@particle-academy/fancy-echarts";
 import type { IslandComponentProps } from "../react/islands";
-import { echartRenderOption, type EchartTheme } from "./echart-option";
+import { echartRenderOption } from "./echart-option";
+import { usePageTheme } from "./page-theme";
 
 let registered = false;
 function ensureRegistered(): void {
@@ -18,21 +19,10 @@ function ensureRegistered(): void {
   }
 }
 
-const FALLBACK_COLORS = ["#7c3aed", "#0f766e", "#c2410c", "#1d4ed8", "#be185d", "#4d7c0f"];
-
-function readTheme(el: Element | null): EchartTheme {
-  const figure = el?.closest("figure") ?? el;
-  if (!figure || typeof getComputedStyle !== "function") return { colors: FALLBACK_COLORS, text: "#334155", rule: "rgba(51, 65, 85, 0.2)" };
-  const style = getComputedStyle(figure);
-  const colors = [1, 2, 3, 4, 5, 6].map((i) => style.getPropertyValue(`--cms-chart-${i}`).trim()).filter(Boolean);
-  return { colors: colors.length ? colors : FALLBACK_COLORS, text: style.color || "#334155", rule: "rgba(51, 65, 85, 0.2)" };
-}
-
 export default function EchartCanvas({ props }: IslandComponentProps): ReactElement {
   ensureRegistered();
   const ref = useRef<HTMLDivElement>(null);
-  const [theme, setTheme] = useState<EchartTheme | null>(null);
-  useEffect(() => setTheme(readTheme(ref.current)), []);
+  const theme = usePageTheme(ref);
   // Mark the figure mounted, as a kit island marks itself (data-cms-island-ready),
   // so a check can tell a drawn chart from its server text.
   useEffect(() => {

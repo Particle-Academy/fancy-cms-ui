@@ -360,8 +360,14 @@ imports name every kit package: a host without the whole kit would fail to build
 Any ECharts chart from an `option`, with `{ "$bind": path }` wherever data
 goes. The option must pass `validateEchartOption`: no functions or code-like
 formatters, no markup, links, images, rich text or extra CSS, and only listed
-keys and series types. The server renders its `title` and `summary`; the canvas
-(fancy-echarts, an optional peer) loads when visible.
+keys and series types. Column names in `dataset.source` are data, so a column may
+be called `target` or `image`; its values are still checked. The server renders
+its `title` and `summary`; the canvas (fancy-echarts, an optional peer) loads when
+visible.
+
+Text and lines take the page's colours, and follow a light/dark switch, unless
+the option sets its own. An option that is refused is not drawn: the figure
+carries `data-cms-echart-refused` with the first refused path.
 
 ## Principles
 

@@ -246,6 +246,16 @@ are the host's to set and never a document's.
 - **An `echart` node's option is validated** before it renders: no functions or
   code-like formatters, no markup, links, images, rich text or extra CSS, and
   only listed keys and series types.
+  - **Column names are free** in `dataset.source`: the keys of a row object, and
+    of a keyed-columns object, may be any word except `__proto__`, `constructor`
+    and `prototype`. Values are still checked, and an object inside a row, a
+    `transform` and `series[].data` keep every rule.
+  - **Nothing drawn? Read `data-cms-echart-refused`** on the node's figure: the
+    first refused path, such as `$.dataset.source[0].name`. It is set in the
+    browser, not in server HTML. A development build also warns once in the
+    console. A binding whose data is missing counts as refused.
+  - **Leave text and line colours out** to get the page's, in light and dark. A
+    colour in the option wins and does not follow the switch.
 - Expose icon search as a tool (`cms_icons`) rather than putting all icon names
   in a prompt.
 

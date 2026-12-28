@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { ElementContext, ElementRenderer } from "./registry";
+import { isDevelopment } from "./development";
 
 /**
  * Everything the page would have put on the node's own element. Spread it onto
@@ -68,16 +69,6 @@ export function ownsElement(render: (ctx: OwnedElementContext) => ReactNode): El
 /** @internal */
 export function isOwned(render: ElementRenderer | undefined): boolean {
   return render !== undefined && (render as unknown as Record<symbol, unknown>)[OWNS] === true;
-}
-
-// Bundlers replace `process.env.NODE_ENV` textually; without one, the
-// `process` lookup throws in a browser, which means "not a development build".
-function isDevelopment(): boolean {
-  try {
-    return process.env.NODE_ENV !== "production";
-  } catch {
-    return false;
-  }
 }
 
 const warned = new Set<string>();

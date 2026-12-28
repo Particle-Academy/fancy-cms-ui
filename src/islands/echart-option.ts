@@ -8,7 +8,8 @@
  * a visitor-facing editor wrote, so none of that may pass:
  *
  * - only the top-level keys in TOP_LEVEL, and only the series types in SERIES;
- * - no key in DENIED, at any depth (rich text, CSS, links, images, DOM targets);
+ * - no key in DENIED, at any depth (rich text, CSS, links, images, DOM targets),
+ *   except a column name in `dataset.source`, which is data (see Place);
  * - every string is free of `<` and `>`, `javascript:`, `url(` and `image://`;
  * - a `formatter` is a plain template string (`{b}: {c}`), never code;
  * - `{ "$bind": path }` is a data slot wherever a value goes, and the option is
@@ -18,6 +19,7 @@
  * Pure, so the server, the client and the tests share it.
  */
 import type { Json } from "../document/types";
+import { withPageColours } from "./page-colours";
 
 export const ECHART_TOP_LEVEL = new Set([
   "title", "legend", "grid", "xAxis", "yAxis", "polar", "radiusAxis", "angleAxis", "radar", "dataZoom", "visualMap",
@@ -35,6 +37,23 @@ export const ECHART_DENIED = new Set([
   "rich", "extraCssText", "link", "sublink", "target", "subtarget", "image", "appendTo", "appendToBody", "renderMode",
   "className", "graphic", "toolbox", "geo", "map", "html", "constructor", "prototype", "__proto__",
 ]);
+
+/** Refused even as a column name. */
+const PROTOTYPE_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
+/**
+ * Where in `dataset` a value sits. The keys of a row object, and of a
+ * keyed-columns object, are column names and skip DENIED (PROTOTYPE_KEYS stay
+ * refused); every value is still checked, and anything deeper is under the
+ * normal rules again.
+ *
+ * ECharts does hand a row object to the item model of a series
+ * (SeriesData#getItemModel), so a row's `label` or `tooltip` works as an item
+ * option. That is why what is INSIDE a row's value keeps DENIED. No DENIED word
+ * is itself read off a row for a series that draws from a dataset (echarts
+ * 6.1.0); check that again when echarts gets a new major.
+ */
+type Place = "dataset" | "source" | "row" | null;
 
 const MAX_DEPTH = 12;
 const MAX_NODES = 20000;
@@ -63,7 +82,7 @@ export function validateEchartOption(option: unknown, { bindings = true }: { bin
   if (!isPlainObject(option)) return ["$"];
   let nodes = 0;
 
-  const walk = (value: unknown, path: string, depth: number, key: string | null): void => {
+  const walk = (value: unknown, path: string, depth: number, key: string | null, place: Place = null): void => {
     if (++nodes > MAX_NODES) {
       if (errors[errors.length - 1] !== "$") errors.push("$");
       return;
@@ -86,7 +105,9 @@ export function validateEchartOption(option: unknown, { bindings = true }: { bin
     }
     if (value === null || typeof value === "boolean") return;
     if (Array.isArray(value)) {
-      value.forEach((item, i) => walk(item, `${path}[${i}]`, depth + 1, null));
+      // `dataset` may be a list of datasets, and `source` a list of rows; a list inside either is neither.
+      const itemPlace: Place = place === "source" ? "row" : place === "dataset" && key === "dataset" ? "dataset" : null;
+      value.forEach((item, i) => walk(item, `${path}[${i}]`, depth + 1, null, itemPlace));
       return;
     }
     if (!isPlainObject(value)) {
@@ -98,13 +119,15 @@ export function validateEchartOption(option: unknown, { bindings = true }: { bin
       if (!ok) errors.push(path);
       return;
     }
+    const columns = place === "source" || place === "row";
     for (const [k, v] of Object.entries(value)) {
       const at = `${path}.${k}`;
-      if (ECHART_DENIED.has(k)) {
+      if ((columns ? PROTOTYPE_KEYS : ECHART_DENIED).has(k)) {
         errors.push(at);
         continue;
       }
-      walk(v, at, depth + 1, k);
+      // A column's name says nothing about its value, so `formatter` is no exception there.
+      walk(v, at, depth + 1, columns ? null : k, place === "dataset" && k === "source" ? "source" : null);
     }
   };
 
@@ -138,7 +161,7 @@ export function validateEchartOption(option: unknown, { bindings = true }: { bin
       else walk(v, at, 1, k);
       continue;
     }
-    walk(v, at, 1, k);
+    walk(v, at, 1, k, k === "dataset" ? "dataset" : null);
   }
   return errors;
 }
@@ -185,8 +208,11 @@ export function resolveDeep(value: unknown, read: (path: string) => unknown): un
 }
 
 export interface EchartTheme {
+  /** Series colours, from `--cms-chart-1` to `--cms-chart-6` on the figure. */
   colors: string[];
+  /** The figure's text colour. */
   text: string;
+  /** Axis and grid lines: the text colour at low alpha. */
   rule: string;
 }
 
@@ -194,12 +220,11 @@ export interface EchartTheme {
  * The option handed to ECharts: the validated, resolved option with the page's
  * theme filled in where the author set none, tooltips in rich-text mode (never
  * HTML), no ECharts aria layer (the figure's summary is the text alternative),
- * and no animation under reduced motion.
+ * and no animation under reduced motion. The input is not changed.
  */
 export function echartRenderOption(option: Record<string, unknown>, theme: EchartTheme, reducedMotion: boolean): Record<string, unknown> {
-  const out: Record<string, unknown> = { ...option };
+  const out = withPageColours(option, theme);
   if (out.color === undefined) out.color = theme.colors;
-  out.textStyle = { color: theme.text, ...(isPlainObject(out.textStyle) ? out.textStyle : {}) };
   const tooltip = isPlainObject(out.tooltip) ? out.tooltip : out.tooltip === undefined ? undefined : {};
   if (tooltip) out.tooltip = { ...tooltip, renderMode: "richText", confine: true };
   out.aria = { enabled: false };

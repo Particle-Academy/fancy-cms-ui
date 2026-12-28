@@ -14,6 +14,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Update `particle-academy/fancy-cms` together with this package: both check the
+same `echart` options, and must agree.
+
+### Changed
+
+- **May need a look in your app: an `echart` now takes its text and line colours
+  from the page.** Axis labels, legend, titles, `visualMap`, `dataZoom`, radar,
+  calendar and gauge text kept ECharts' own grey, which is hard to read on a dark
+  page. They now use the figure's text colour, and axis and grid lines use the
+  same colour at 20%. Light pages change a little too: this text usually gets
+  darker and axis lines lighter. **What to do:** nothing if that is welcome. A
+  colour written in the option always wins, so to keep a grey, set it there, for
+  example `"legend": { "textStyle": { "color": "#54555a" } }`. A chart with its
+  own `backgroundColor` keeps ECharts' colours when the page's text would not
+  show on it.
+
+### Fixed
+
+- **A column may have any name.** An `echart` was refused when a row in
+  `dataset.source` had a column called `target`, `image`, `map`, `link`,
+  `className` or another word the option rules forbid. Column names in rows, and
+  in keyed columns, are now data. `__proto__`, `constructor` and `prototype` stay
+  refused, every value is still checked, and `series[].data` keeps the strict
+  rules. **What to do:** nothing. If you renamed columns to get around this, you
+  can name them back.
+- **A refused option says so.** The figure gets `data-cms-echart-refused` with the
+  first refused path, for example `$.dataset.source[0].name`, in the browser, and
+  a development build logs one console warning with the node's id and that path.
+  **What to do:** nothing. A bound option whose data has not arrived counts as
+  refused until it does.
+- **An `echart` that was drawn is taken down when new data makes its option
+  refused.** It used to draw the refused option. **What to do:** nothing.
+- **An `echart` follows a light/dark switch.** It read the page's colours once, so
+  it kept the old ones until a reload. **What to do:** nothing.
+- `chart` and `echart` read a text colour written as `oklch()` and similar, so
+  their lines are faint there too. **What to do:** nothing.
+
 ## [0.19.0] - 2026-12-28
 
 ### Added
